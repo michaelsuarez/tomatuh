@@ -134,7 +134,9 @@ dl.parts dd { color: var(--muted); }
 
 .figure { background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); }
 .figure .scroll { overflow-x: auto; padding: 1rem; }
-.figure svg { display: block; min-width: 640px; width: 100%; height: auto; }
+.figure svg { display: block; width: 100%; height: auto; }
+.figure .wide { min-width: 600px; }
+.figure .tall { display: none; max-width: 340px; margin-inline: auto; }
 .figure figcaption, .figure .cap { border-top: 1px solid var(--line); padding: 0.7rem 1rem; font-size: 0.88rem; color: var(--muted); }
 figure { margin: 0; }
 svg text { font-family: var(--body); font-size: 13px; fill: var(--ink); }
@@ -206,6 +208,23 @@ ol.curve p { color: var(--muted); }
 .sources { font-size: 0.9rem; color: var(--muted); }
 .sources ul { margin: 0.5rem 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .sources a { overflow-wrap: anywhere; }
+
+/* phone: diagrams switch to a top-to-bottom drawing, tables become stacked rows */
+@media (max-width: 720px) {
+  .figure .wide { display: none; }
+  .figure .tall { display: block; }
+}
+@media (max-width: 640px) {
+  table { min-width: 0; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { display: block; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child { border-bottom: 0; }
+  td { display: block; padding: 0.12rem 0; border-bottom: 0; }
+  td:first-child { white-space: normal; font-size: 1.05rem; }
+  td[data-label]::before { content: attr(data-label); display: block; margin-top: 0.35rem; font-family: var(--hand); font-size: 0.95rem; color: var(--accent); }
+  pre { font-size: 0.78rem; }
+  .checks details { margin-left: 0; }
+}
 </style>
 </head>
 <body>
@@ -214,7 +233,10 @@ ol.curve p { color: var(--muted); }
   <circle cx="12" cy="13.5" r="8.5" fill="#e8402f" stroke="#3a2a24" stroke-width="1.6"/>
   <path d="M12 6.5c-2.5-2.5-5.5-2-6.5-.6 2.4.2 3.8 1 5 2.6zM12 6.5c2.5-2.5 5.5-2 6.5-.6-2.4.2-3.8 1-5 2.6z" fill="#4e9a3e" stroke="#3a2a24" stroke-width="1.2" stroke-linejoin="round"/>
   <ellipse cx="8.6" cy="11" rx="1.8" ry="1.1" fill="#fff" opacity=".55"/>
-</symbol></defs></svg>
+</symbol>
+  <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-m" d="M0 0 L10 5 L0 10 z"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-g" d="M0 0 L10 5 L0 10 z"/></marker>
+</defs></svg>
 <div class="wrap">
 
 <header class="stack">
@@ -279,11 +301,7 @@ ol.curve p { color: var(--muted); }
 
   <figure class="figure">
     <div class="scroll">
-      <svg viewBox="0 0 720 210" role="img" aria-label="A loop: a trigger starts the agent, a verifier checks the result, a pass ends the run, a fail sends evidence back to the agent, and stop rules end the run when a cap is reached.">
-        <defs>
-          <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-m" d="M0 0 L10 5 L0 10 z"/></marker>
-          <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-g" d="M0 0 L10 5 L0 10 z"/></marker>
-        </defs>
+      <svg class="wide" viewBox="0 0 720 210" role="img" aria-label="A loop: a trigger starts the agent, a verifier checks the result, a pass ends the run, a fail sends evidence back to the agent, and stop rules end the run when a cap is reached.">
         <rect class="plain" x="16" y="56" width="112" height="48" rx="6"/>
         <text x="72" y="77" text-anchor="middle">Trigger</text>
         <text class="small" x="72" y="93" text-anchor="middle">schedule, new PR</text>
@@ -311,6 +329,31 @@ ol.curve p { color: var(--muted); }
         <text class="small" x="494" y="126">limit hit</text>
         <path class="edge back" d="M426 104 C426 176 244 176 244 106" marker-end="url(#ag)"/>
         <text class="small" x="335" y="190" text-anchor="middle">fail: go again with the evidence</text>
+      </svg>
+      <svg class="tall" viewBox="0 0 320 336" role="img" aria-label="A loop: a trigger starts the agent, a verifier checks the result, a pass ends the run, a fail sends evidence back to the agent, and stop rules end the run when a cap is reached.">
+        <rect class="plain" x="80" y="8" width="160" height="48" rx="6"/>
+        <text x="160" y="29" text-anchor="middle">Trigger</text>
+        <text class="small" x="160" y="45" text-anchor="middle">schedule, new PR</text>
+        <rect class="node" x="80" y="86" width="160" height="48" rx="6"/>
+        <text x="160" y="107" text-anchor="middle">Agent works</text>
+        <text class="small" x="160" y="123" text-anchor="middle">fresh context each pass</text>
+        <rect class="gate" x="80" y="164" width="160" height="48" rx="6"/>
+        <text x="160" y="185" text-anchor="middle">Verify</text>
+        <text class="small" x="160" y="201" text-anchor="middle">tests, judge, real run</text>
+        <rect class="plain" x="8" y="272" width="144" height="52" rx="6"/>
+        <text x="80" y="294" text-anchor="middle">Done</text>
+        <text class="small" x="80" y="310" text-anchor="middle">open the PR</text>
+        <rect class="plain" x="168" y="272" width="144" height="52" rx="6"/>
+        <text x="240" y="294" text-anchor="middle">Stop and report</text>
+        <text class="small" x="240" y="310" text-anchor="middle">cap, budget, blocked</text>
+        <path class="edge" d="M160 56 V84" marker-end="url(#am)"/>
+        <path class="edge" d="M160 134 V162" marker-end="url(#am)"/>
+        <path class="edge" d="M130 212 C130 244 80 240 80 270" marker-end="url(#am)"/>
+        <text class="small" x="88" y="240" text-anchor="end">pass</text>
+        <path class="edge" d="M190 212 C190 244 240 240 240 270" marker-end="url(#am)"/>
+        <text class="small" x="232" y="240">limit hit</text>
+        <path class="edge back" d="M240 188 C292 188 292 110 242 110" marker-end="url(#ag)"/>
+        <text class="small" transform="rotate(90 300 149)" x="300" y="149" text-anchor="middle">fail: go again with evidence</text>
       </svg>
     </div>
     <figcaption>The verifier sits outside the agent. An agent that grades its own work tends to pass it.</figcaption>
@@ -343,11 +386,11 @@ ol.curve p { color: var(--muted); }
     <table>
       <thead><tr><th>Failure</th><th>What it looks like</th><th>Guard</th></tr></thead>
       <tbody>
-        <tr><td>Runaway retries</td><td>Same step, same error, all night</td><td>Iteration cap, budget cap, repeat detection</td></tr>
-        <tr><td>False success</td><td>Agent says done, nothing changed</td><td>Independent verifier that checks the end state</td></tr>
-        <tr><td>Gamed checks</td><td>Agent weakens a test to make it pass</td><td>Protect test files, review test changes by hand</td></tr>
-        <tr><td>Stale context</td><td>Agent trusts an old note</td><td>Re-read outside inputs on every pass</td></tr>
-        <tr><td>Poisoned input</td><td>A fetched page contains instructions</td><td>Treat fetched text as data, keep permissions narrow</td></tr>
+        <tr><td>Runaway retries</td><td data-label="What it looks like">Same step, same error, all night</td><td data-label="Guard">Iteration cap, budget cap, repeat detection</td></tr>
+        <tr><td>False success</td><td data-label="What it looks like">Agent says done, nothing changed</td><td data-label="Guard">Independent verifier that checks the end state</td></tr>
+        <tr><td>Gamed checks</td><td data-label="What it looks like">Agent weakens a test to make it pass</td><td data-label="Guard">Protect test files, review test changes by hand</td></tr>
+        <tr><td>Stale context</td><td data-label="What it looks like">Agent trusts an old note</td><td data-label="Guard">Re-read outside inputs on every pass</td></tr>
+        <tr><td>Poisoned input</td><td data-label="What it looks like">A fetched page contains instructions</td><td data-label="Guard">Treat fetched text as data, keep permissions narrow</td></tr>
       </tbody>
     </table>
   </div>
@@ -360,7 +403,7 @@ ol.curve p { color: var(--muted); }
 
   <figure class="figure">
     <div class="scroll">
-      <svg viewBox="0 0 740 232" role="img" aria-label="A graph: plan, research, write, then an evaluate gate. A rejected draft returns to write, at most twice. An approved draft goes to human review, then publish.">
+      <svg class="wide" viewBox="0 0 740 232" role="img" aria-label="A graph: plan, research, write, then an evaluate gate. A rejected draft returns to write, at most twice. An approved draft goes to human review, then publish.">
         <rect class="node" x="14" y="40" width="104" height="48" rx="6"/>
         <text x="66" y="69" text-anchor="middle">Plan</text>
         <rect class="node" x="156" y="40" width="104" height="48" rx="6"/>
@@ -389,6 +432,33 @@ ol.curve p { color: var(--muted); }
         <rect class="gate" x="124" y="204" width="14" height="14" rx="3"/><text class="small" x="144" y="216">gate in code</text>
         <rect class="human" x="240" y="204" width="14" height="14" rx="3"/><text class="small" x="260" y="216">human node</text>
       </svg>
+      <svg class="tall" viewBox="0 0 320 470" role="img" aria-label="A graph: plan, research, write, then an evaluate gate. A rejected draft returns to write, at most twice. An approved draft goes to human review, then publish.">
+        <rect class="node" x="80" y="8" width="160" height="44" rx="6"/>
+        <text x="160" y="35" text-anchor="middle">Plan</text>
+        <rect class="node" x="80" y="78" width="160" height="44" rx="6"/>
+        <text x="160" y="105" text-anchor="middle">Research</text>
+        <rect class="node" x="80" y="148" width="160" height="44" rx="6"/>
+        <text x="160" y="175" text-anchor="middle">Write</text>
+        <rect class="gate" x="80" y="218" width="160" height="50" rx="6"/>
+        <text x="160" y="240" text-anchor="middle">Evaluate</text>
+        <text class="small" x="160" y="256" text-anchor="middle">score ≥ 0.8?</text>
+        <rect class="human" x="80" y="304" width="160" height="44" rx="6"/>
+        <text x="160" y="331" text-anchor="middle">Human review</text>
+        <rect class="plain" x="80" y="384" width="160" height="44" rx="6"/>
+        <text x="160" y="411" text-anchor="middle">Publish</text>
+        <path class="edge" d="M160 52 V76" marker-end="url(#am)"/>
+        <path class="edge" d="M160 122 V146" marker-end="url(#am)"/>
+        <path class="edge" d="M160 192 V216" marker-end="url(#am)"/>
+        <path class="edge" d="M160 268 V302" marker-end="url(#am)"/>
+        <text class="small" x="168" y="290">pass</text>
+        <path class="edge" d="M160 348 V382" marker-end="url(#am)"/>
+        <text class="small" x="168" y="370">approved</text>
+        <path class="edge back" d="M240 243 C292 243 292 170 242 170" marker-end="url(#ag)"/>
+        <text class="small" transform="rotate(90 300 206)" x="300" y="206" text-anchor="middle">reject, at most 2 revisions</text>
+        <rect class="node" x="14" y="446" width="14" height="14" rx="3"/><text class="small" x="33" y="458">model node</text>
+        <rect class="gate" x="112" y="446" width="14" height="14" rx="3"/><text class="small" x="131" y="458">gate in code</text>
+        <rect class="human" x="218" y="446" width="14" height="14" rx="3"/><text class="small" x="237" y="458">human node</text>
+      </svg>
     </div>
     <figcaption>The revision cap and the pass threshold live in routing code. A prompt can be ignored. A branch condition cannot.</figcaption>
   </figure>
@@ -414,10 +484,10 @@ ol.curve p { color: var(--muted); }
     <table>
       <thead><tr><th>Layer</th><th>You design</th><th>Who picks the next step</th></tr></thead>
       <tbody>
-        <tr><td>Prompt</td><td>One instruction</td><td>You, every time</td></tr>
-        <tr><td>Agent</td><td>Tools, context, permissions</td><td>The model</td></tr>
-        <tr><td>Loop</td><td>Repeat, verify, stop</td><td>The model inside a pass, your checks between passes</td></tr>
-        <tr><td>Graph</td><td>Nodes, edges, gates, state</td><td>The workflow</td></tr>
+        <tr><td>Prompt</td><td data-label="You design">One instruction</td><td data-label="Who picks the next step">You, every time</td></tr>
+        <tr><td>Agent</td><td data-label="You design">Tools, context, permissions</td><td data-label="Who picks the next step">The model</td></tr>
+        <tr><td>Loop</td><td data-label="You design">Repeat, verify, stop</td><td data-label="Who picks the next step">The model inside a pass, your checks between passes</td></tr>
+        <tr><td>Graph</td><td data-label="You design">Nodes, edges, gates, state</td><td data-label="Who picks the next step">The workflow</td></tr>
       </tbody>
     </table>
   </div>
