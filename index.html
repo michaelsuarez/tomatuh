@@ -80,6 +80,14 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--code-bg); 
 .mascot { width: 132px; height: 132px; flex: none; transform-origin: 50% 90%; animation: bob 3.2s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-5px) rotate(-3deg); } }
 .back { align-self: flex-start; font-weight: 600; }
+.top {
+  position: fixed; z-index: 20; width: 56px; height: 56px; padding: 4px;
+  right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface); border: 2px solid var(--edge); border-radius: 50%; box-shadow: 3px 3px 0 var(--pop); cursor: pointer;
+}
+.top svg { display: block; width: 100%; height: 100%; }
+.top:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pop); }
+.top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .credit { font-size: 0.92rem; color: var(--muted); max-width: 38rem; padding-top: 0.8rem; border-top: 2px dashed var(--line); }
 .hero {
   background: var(--surface); border: 2px solid var(--edge); border-radius: 22px; box-shadow: 6px 6px 0 var(--pop);
@@ -569,6 +577,10 @@ If the live page breaks: git revert the merge, then look.</code></pre></details>
 
 </div>
 
+<button type="button" id="top" class="top" hidden aria-label="Back to top" title="Back to top">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tom" x="4" y="4" width="40" height="40"/><path d="M24 33.5V21M17.5 27l6.5-6.5 6.5 6.5" fill="none" stroke="#fff8e6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
 <script>
 (function () {
   var KEY = "alg-checks";
@@ -596,6 +608,14 @@ If the live page breaks: git revert the merge, then look.</code></pre></details>
     var open = exs.some(function (d) { return !d.open; });
     exs.forEach(function (d) { d.open = open; });
     tog.textContent = open ? "Close all examples" : "Open all examples";
+  });
+  var upBtn = document.getElementById("top");
+  function onScroll() { upBtn.hidden = window.scrollY < 600; }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  upBtn.addEventListener("click", function () {
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
   });
 })();
 </script>
