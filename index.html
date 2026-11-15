@@ -4,23 +4,600 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3e0b6">
-<title>Tomatuh Playground</title>
-<meta name="description" content="Tap the tomatoes to read their notes. Find the lucky one to hop over to ChatGPT.">
+<meta name="description" content="A Tomatuh Patch field guide to AI agents, loop engineering, graph engineering, and Lauren Tan's agent-team setup.">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=2">
-<script defer src="characters.js?v=2"></script>
-<script defer src="game.js?v=2"></script>
+<title>Tomatuh Field Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: one reading column (about 68ch) with four numbered stages that climb
+   from a single agent to a full team; diagrams and tables break out to full column width. */
+/* Tomatuh Patch theme: garden-row paper, tomato red, leaf green, sticky notes, ink outlines. */
+:root {
+  --bg: #f3e0b6;          /* patch paper */
+  --row: #d8b98a55;       /* garden rows */
+  --surface: #fff8e6;
+  --ink: #3a2a24;
+  --edge: #3a2a24;        /* outlines on cards and nodes */
+  --muted: #6b5547;
+  --line: #d8b98a;
+  --accent: #b8291b;      /* tomato: model work, links */
+  --accent-soft: #fbd3c8;
+  --gate: #8a6400;        /* sticky yellow: checks and stop rules */
+  --gate-soft: #ffe98f;
+  --human: #3d7d30;       /* leaf green: human checkpoints */
+  --human-soft: #d9edc9;
+  --code-bg: #ead3a4;
+  --sticky-a: #fff6b0; --sticky-b: #ffe27a; --sticky-ink: #3a2d2a; --tape: #f1d5a9e8;
+  --shadow: #46352a40;
+  --pop: #3a2a24;         /* hard sticker shadow */
+  --glow: #f9ebc9;
+  --tomato: #e8402f; --badge: #c9321f; --badge-ink: #fff8e6;
+  --chalk-bg: #3a2a24; --chalk-ink: #fff3d6;
+  --display: "Fredoka", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --hand: "Patrick Hand", "Marker Felt", "Chalkboard SE", "Trebuchet MS", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #2a1f1a; --row: #ffffff0d; --surface: #3a2b24; --ink: #f6e7c8; --edge: #8a7260; --muted: #cdb898; --line: #5a4638;
+    --accent: #ff7a63; --accent-soft: #5a2a22; --gate: #f2c94c; --gate-soft: #4d3f17;
+    --human: #7cc46a; --human-soft: #2c4426; --code-bg: #3f2f27; --shadow: #00000066; --pop: #120c0a; --glow: #4a362c; --chalk-bg: #1a1210; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #2a1f1a; --row: #ffffff0d; --surface: #3a2b24; --ink: #f6e7c8; --edge: #8a7260; --muted: #cdb898; --line: #5a4638;
+  --accent: #ff7a63; --accent-soft: #5a2a22; --gate: #f2c94c; --gate-soft: #4d3f17;
+  --human: #7cc46a; --human-soft: #2c4426; --code-bg: #3f2f27; --shadow: #00000066; --pop: #120c0a; --glow: #4a362c; --chalk-bg: #1a1210; color-scheme: dark;
+}
+
+body {
+  margin: 0; color: var(--ink);
+  background: repeating-linear-gradient(0deg, transparent 0 46px, var(--row) 46px 48px), radial-gradient(60rem 34rem at 50% 0, var(--glow), transparent), var(--bg);
+  font-family: var(--body); font-size: 17px; line-height: 1.62;
+}
+* { box-sizing: border-box; }
+.wrap {
+  max-width: 46rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 3rem 5rem;
+  display: flex; flex-direction: column; gap: 3.5rem;
+}
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.12; margin: 0; }
+h1 { font-size: clamp(2.6rem, 9vw, 4.4rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1; }
+h2 { font-size: clamp(1.9rem, 5.5vw, 2.6rem); font-weight: 700; }
+h3 { font-size: 1.2rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+.stack { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 38rem; }
+.eyebrow { font-family: var(--hand); font-size: 1.05rem; color: var(--accent); }
+.mast { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+.mast > div { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; flex: 1 1 16rem; }
+.mascot { width: 132px; height: 132px; flex: none; transform-origin: 50% 90%; animation: bob 3.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-5px) rotate(-3deg); } }
+.back { align-self: flex-start; font-weight: 600; }
+.credit { font-size: 0.92rem; color: var(--muted); max-width: 38rem; padding-top: 0.8rem; border-top: 2px dashed var(--line); }
+.hero {
+  background: var(--surface); border: 2px solid var(--edge); border-radius: 22px; box-shadow: 6px 6px 0 var(--pop);
+  padding: clamp(1.2rem, 4vw, 2rem); display: flex; flex-direction: column; gap: 1rem;
+}
+section .eyebrow {
+  align-self: flex-start; padding: 0.05rem 0.85rem; transform: rotate(-2deg);
+  background: var(--badge); color: var(--badge-ink); border: 2px solid var(--edge); border-radius: 999px; box-shadow: 3px 3px 0 var(--pop);
+}
+.ico { width: 46px; height: 46px; margin-bottom: 0.3rem; }
+.ico .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bar { height: 16px; background: var(--code-bg); border: 2px solid var(--edge); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--tomato); transition: width 0.3s ease; }
+@keyframes march { to { stroke-dashoffset: -18; } }
+@media (prefers-reduced-motion: reduce) { .mascot, svg .edge.back { animation: none; } .ladder a, .bar i { transition: none; } }
+
+/* ladder of stages in the header */
+.ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.ladder a {
+  display: flex; flex-direction: column; gap: 0.2rem; height: 100%; box-sizing: border-box;
+  padding: 0.8rem 0.9rem; text-decoration: none; color: var(--ink);
+  background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop);
+}
+.ladder a { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.ladder a:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--pop); }
+.ladder .n { font-family: var(--hand); font-size: 1rem; color: var(--accent); }
+.ladder .t { font-family: var(--display); font-weight: 700; font-size: 1.05rem; line-height: 1.15; }
+.ladder .d { font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
+@media (max-width: 640px) { .ladder { grid-template-columns: repeat(2, 1fr); } }
+
+section > .head { display: flex; flex-direction: column; gap: 0.5rem; }
+ul.plain, ol.plain { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+/* definition list used for anatomy breakdowns */
+dl.parts { margin: 0; display: grid; grid-template-columns: 9.5rem 1fr; border-top: 1px solid var(--line); }
+dl.parts dt, dl.parts dd { margin: 0; padding: 0.7rem 0; border-bottom: 1px solid var(--line); min-width: 0; }
+dl.parts dt { font-weight: 600; padding-right: 1rem; }
+dl.parts dd { color: var(--muted); }
+@media (max-width: 520px) {
+  dl.parts { grid-template-columns: 1fr; }
+  dl.parts dt { border-bottom: 0; padding-bottom: 0; }
+  dl.parts dd { padding-top: 0.2rem; }
+}
+
+.figure { background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); }
+.figure .scroll { overflow-x: auto; padding: 1rem; }
+.figure svg { display: block; min-width: 640px; width: 100%; height: auto; }
+.figure figcaption, .figure .cap { border-top: 1px solid var(--line); padding: 0.7rem 1rem; font-size: 0.88rem; color: var(--muted); }
+figure { margin: 0; }
+svg text { font-family: var(--body); font-size: 13px; fill: var(--ink); }
+svg .small { font-size: 11.5px; fill: var(--muted); }
+svg .node { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+svg .gate { fill: var(--gate-soft); stroke: var(--gate); stroke-width: 1.5; }
+svg .human { fill: var(--human-soft); stroke: var(--human); stroke-width: 1.5; }
+svg .plain { fill: var(--surface); stroke: var(--edge); stroke-width: 1.5; }
+svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg .edge.back { stroke: var(--gate); stroke-dasharray: 5 4; animation: march 1.2s linear infinite; }
+svg .head-m { fill: var(--muted); }
+svg .head-g { fill: var(--gate); }
+
+pre { margin: 0; overflow-x: auto; background: var(--chalk-bg); color: var(--chalk-ink); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); padding: 1rem; font-family: var(--mono); font-size: 0.85rem; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; }
+
+.tablewrap { overflow-x: auto; background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); padding: 0.3rem 1rem; }
+tbody tr:last-child td { border-bottom: 0; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: 0.93rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.9rem 0.6rem 0; border-bottom: 1px solid var(--line); }
+th { font-family: var(--mono); font-weight: 500; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+
+.note {
+  position: relative; align-self: flex-start; max-width: 34rem; margin-top: 0.4rem;
+  padding: 1.1rem 1.1rem 0.9rem;
+  background: linear-gradient(150deg, var(--sticky-a), var(--sticky-b)); color: var(--sticky-ink);
+  font-family: var(--hand); font-size: 1rem; line-height: 1.4;
+  transform: rotate(-0.8deg); box-shadow: 1px 4px 6px var(--shadow); border-radius: 1px 2px 9px 2px;
+}
+.note::before { content: ""; position: absolute; width: 44px; height: 12px; top: -6px; left: calc(50% - 22px); transform: rotate(2deg); background: var(--tape); }
+
+/* Lauren Tan's curve: an ordered sequence, so real numbering */
+ol.curve { list-style: none; margin: 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; }
+ol.curve li { counter-increment: step; display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.2rem 0.6rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+ol.curve li:last-child { border-bottom: 1px solid var(--line); }
+ol.curve li::before { content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; font-family: var(--display); font-weight: 600; font-size: 0.95rem; background: var(--badge); color: var(--badge-ink); border: 2px solid var(--edge); border-radius: 50%; }
+ol.curve li > div { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+ol.curve p { color: var(--muted); }
+
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
+.role { background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.role p { font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
+
+.stats { display: flex; flex-wrap: wrap; gap: 0.9rem 1rem; }
+.stats div { display: flex; flex-direction: column; background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); padding: 0.6rem 1.1rem 0.7rem; transform: rotate(-1.5deg); }
+.stats div:nth-child(2) { transform: rotate(1deg); }
+.stats div:nth-child(3) { transform: rotate(-0.5deg); }
+.stats b { color: var(--accent); font-family: var(--display); font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stats span { font-size: 0.85rem; color: var(--muted); }
+
+.checks { list-style: none; margin: 0; padding: 0.2rem 1rem; display: flex; flex-direction: column; background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); }
+.checks li + li { border-top: 1px solid var(--line); }
+.checks label { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.7rem; padding: 0.8rem 0; cursor: pointer; align-items: start; }
+.checks input { width: 1.15rem; height: 1.15rem; margin: 0.25rem 0 0; accent-color: var(--accent); }
+.checks span { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.checks small { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+.checks input:checked + span b { text-decoration: line-through; color: var(--muted); }
+.checks li { min-width: 0; }
+.checks details { margin: 0 0 0.9rem 2.1rem; min-width: 0; }
+.checks summary { cursor: pointer; width: fit-content; font-family: var(--hand); font-size: 1.05rem; color: var(--accent); }
+.checks details p { margin-top: 0.4rem; font-size: 0.92rem; color: var(--muted); }
+.checks details pre { margin-top: 0.5rem; box-shadow: none; font-size: 0.8rem; }
+.btn { font: 600 0.95rem var(--body); color: var(--ink); background: var(--gate-soft); border: 2px solid var(--edge); border-radius: 999px; padding: 0.35rem 1rem; box-shadow: 3px 3px 0 var(--pop); cursor: pointer; }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pop); }
+.btn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.progress { font-family: var(--hand); font-size: 1.1rem; color: var(--muted); }
+
+.sources { font-size: 0.9rem; color: var(--muted); }
+.sources ul { margin: 0.5rem 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.sources a { overflow-wrap: anywhere; }
+</style>
 </head>
 <body>
-<main id="patch" aria-label="Tomato patch. Tap a tomato to read its secret note. Find the lucky one to visit ChatGPT in five seconds."></main>
-<div id="confetti" aria-hidden="true"></div>
-<div id="toast" hidden>
-  <p id="toast-text"></p>
-  <div class="bar"><i></i></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tom" viewBox="0 0 24 24">
+  <circle cx="12" cy="13.5" r="8.5" fill="#e8402f" stroke="#3a2a24" stroke-width="1.6"/>
+  <path d="M12 6.5c-2.5-2.5-5.5-2-6.5-.6 2.4.2 3.8 1 5 2.6zM12 6.5c2.5-2.5 5.5-2 6.5-.6-2.4.2-3.8 1-5 2.6z" fill="#4e9a3e" stroke="#3a2a24" stroke-width="1.2" stroke-linejoin="round"/>
+  <ellipse cx="8.6" cy="11" rx="1.8" ry="1.1" fill="#fff" opacity=".55"/>
+</symbol></defs></svg>
+<div class="wrap">
+
+<header class="stack">
+  <div class="hero">
+  <div class="mast">
+    <svg class="mascot" viewBox="0 0 128 128" aria-hidden="true">
+      <ellipse cx="64" cy="119" rx="32" ry="5" fill="#7a5a3a" opacity=".3"/>
+      <g fill="#4e9a3e" stroke="#3a2a24" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M64 34c-8-9-20-8-25-3 9 1 14 4 19 9z"/>
+        <path d="M64 34c8-9 20-8 25-3-9 1-14 4-19 9z"/>
+        <path d="M64 36c-4-6-6-12-2-18 5 6 6 12 2 18z"/>
+        <path d="M58 40c4-3 8-3 12 0-3 3-9 3-12 0z"/>
+      </g>
+      <ellipse cx="64" cy="74" rx="45" ry="42" fill="#e8402f" stroke="#3a2a24" stroke-width="2.6"/>
+      <path d="M28 66c2-12 12-22 24-24" fill="none" stroke="#ffb09a" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+      <g stroke="#3a2a24">
+        <ellipse cx="48" cy="70" rx="7.5" ry="9" fill="#fffaf2" stroke-width="1.4"/>
+        <ellipse cx="80" cy="70" rx="7.5" ry="9" fill="#fffaf2" stroke-width="1.4"/>
+      </g>
+      <ellipse cx="48" cy="69" rx="3.6" ry="5.2" fill="#3a2a24"/>
+      <ellipse cx="80" cy="69" rx="3.6" ry="5.2" fill="#3a2a24"/>
+      <circle cx="46" cy="66" r="2" fill="#fff"/><circle cx="78" cy="66" r="2" fill="#fff"/>
+      <g fill="none" stroke="#3a2a24" stroke-width="2.4" stroke-linecap="round">
+        <circle cx="48" cy="70" r="12.5"/><circle cx="80" cy="70" r="12.5"/><path d="M60.5 70h7"/>
+        <path d="M52 92q12 10 24 0"/>
+      </g>
+      <circle cx="34" cy="88" r="5" fill="#ff8a76" opacity=".5"/><circle cx="94" cy="88" r="5" fill="#ff8a76" opacity=".5"/>
+    </svg>
+    <div>
+      <p class="eyebrow">Tomatuh Patch field guide</p>
+      <h1>Agents, Loops, Graphs</h1>
+    </div>
+  </div>
+  <p class="lede">Four stages, each built on the one before. Start with a single agent, wrap it in a loop that checks its own work, lay several loops out as a graph, then run the whole thing as a team the way Lauren Tan, SpaceXAI engineer, does.</p>
+  <p class="credit">Stage 04 is based on public talks by Lauren Tan, an engineer at SpaceXAI who works on Grok Bot and Cursor. She did not write or endorse this page.</p>
+  </div>
+  <ol class="ladder">
+    <li><a href="#agent"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#tom" x="7" y="7" width="34" height="34"/></svg><span class="n">01</span><span class="t">AI agent</span><span class="d">A model that picks its own next step</span></a></li>
+    <li><a href="#loop"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#tom" x="13" y="12" width="22" height="22"/><path class="ln" d="M24 4a20 20 0 1 1-17.3 10"/><path class="ln" d="M3 8.5l3.6 5.6 6.2-2.4"/></svg><span class="n">02</span><span class="t">Loop engineering</span><span class="d">Re-run until a check passes</span></a></li>
+    <li><a href="#graph"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" d="M12 14h24M12 14l12 22M36 14L24 36"/><use href="#tom" x="2" y="3" width="20" height="20"/><use href="#tom" x="26" y="3" width="20" height="20"/><use href="#tom" x="14" y="26" width="20" height="20"/></svg><span class="n">03</span><span class="t">Graph engineering</span><span class="d">The workflow picks the next step</span></a></li>
+    <li><a href="#setup"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#tom" x="3" y="8" width="18" height="18"/><use href="#tom" x="15" y="3" width="18" height="18"/><use href="#tom" x="27" y="8" width="18" height="18"/><path d="M5 23h38l-3 21H8z" fill="#c9965a" stroke="#3a2a24" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 33h35" stroke="#3a2a24" stroke-width="2"/></svg><span class="n">04</span><span class="t">The Lauren Tan setup</span><span class="d">A team of agents that merges its own PRs</span></a></li>
+  </ol>
+</header>
+
+<section id="agent" class="stack">
+  <div class="head"><p class="eyebrow">Stage 01</p><h2>What an AI agent is</h2></div>
+  <p>A chatbot answers and stops. An agent is a model placed inside a small program that lets it act: it reads the task, chooses a tool, sees what the tool returned, and chooses again. It keeps going until it decides the job is finished.</p>
+  <p>That small program is called the harness. The model supplies judgment. The harness supplies everything else.</p>
+  <dl class="parts">
+    <dt>Model</dt><dd>Reads the situation and decides the next action.</dd>
+    <dt>Tools</dt><dd>What the agent can do: read and edit files, run commands, search, call an API.</dd>
+    <dt>Context</dt><dd>What the agent can see right now: the task, project instructions such as <code>AGENTS.md</code>, and results of earlier steps.</dd>
+    <dt>Permissions</dt><dd>What it may do without asking. Reading is usually free. Deleting, deploying and spending usually need approval.</dd>
+    <dt>Memory</dt><dd>Notes that survive between runs. Files and git history are more dependable than a long chat.</dd>
+  </dl>
+  <p>Inside one run the agent already cycles through think, act, observe. Nobody outside the model controls that cycle. The next two stages are about adding control from outside.</p>
+</section>
+
+<section id="loop" class="stack">
+  <div class="head"><p class="eyebrow">Stage 02</p><h2>Loop engineering</h2></div>
+  <p>Loop engineering is designing the system that starts an agent, checks its result, and starts it again until a goal is met or a stop rule ends the run. You stop being the person who types the next prompt. The phrase spread in mid-2026 and is usually credited to Addy Osmani.</p>
+
+  <figure class="figure">
+    <div class="scroll">
+      <svg viewBox="0 0 720 210" role="img" aria-label="A loop: a trigger starts the agent, a verifier checks the result, a pass ends the run, a fail sends evidence back to the agent, and stop rules end the run when a cap is reached.">
+        <defs>
+          <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-m" d="M0 0 L10 5 L0 10 z"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-g" d="M0 0 L10 5 L0 10 z"/></marker>
+        </defs>
+        <rect class="plain" x="16" y="56" width="112" height="48" rx="6"/>
+        <text x="72" y="77" text-anchor="middle">Trigger</text>
+        <text class="small" x="72" y="93" text-anchor="middle">schedule, new PR</text>
+
+        <rect class="node" x="178" y="56" width="132" height="48" rx="6"/>
+        <text x="244" y="77" text-anchor="middle">Agent works</text>
+        <text class="small" x="244" y="93" text-anchor="middle">fresh context each pass</text>
+
+        <rect class="gate" x="360" y="56" width="132" height="48" rx="6"/>
+        <text x="426" y="77" text-anchor="middle">Verify</text>
+        <text class="small" x="426" y="93" text-anchor="middle">tests, judge, real run</text>
+
+        <rect class="plain" x="552" y="20" width="152" height="44" rx="6"/>
+        <text x="628" y="47" text-anchor="middle">Done: open the PR</text>
+
+        <rect class="plain" x="552" y="96" width="152" height="52" rx="6"/>
+        <text x="628" y="118" text-anchor="middle">Stop and report</text>
+        <text class="small" x="628" y="135" text-anchor="middle">cap, budget, blocked</text>
+
+        <path class="edge" d="M128 80 H176" marker-end="url(#am)"/>
+        <path class="edge" d="M310 80 H358" marker-end="url(#am)"/>
+        <path class="edge" d="M492 70 C520 70 524 42 550 42" marker-end="url(#am)"/>
+        <text class="small" x="500" y="48">pass</text>
+        <path class="edge" d="M492 92 C520 92 524 122 550 122" marker-end="url(#am)"/>
+        <text class="small" x="494" y="126">limit hit</text>
+        <path class="edge back" d="M426 104 C426 176 244 176 244 106" marker-end="url(#ag)"/>
+        <text class="small" x="335" y="190" text-anchor="middle">fail: go again with the evidence</text>
+      </svg>
+    </div>
+    <figcaption>The verifier sits outside the agent. An agent that grades its own work tends to pass it.</figcaption>
+  </figure>
+
+  <h3>Parts of a loop</h3>
+  <dl class="parts">
+    <dt>Goal</dt><dd>Something a machine can check. "All tests pass" works. "Make it better" does not.</dd>
+    <dt>Trigger</dt><dd>What starts a pass: a timer, a new pull request, a failing build, a changed web page.</dd>
+    <dt>State</dt><dd>Progress written to files and commits, so every pass starts clean and picks up where the last one ended.</dd>
+    <dt>Verification</dt><dd>Tests, a second model acting as judge, a run of the real product, or a human. Use the cheapest one that can actually fail.</dd>
+    <dt>Stop rules</dt><dd>A success condition, an iteration cap, a spending cap, repeat detection, and a way for the agent to say it is blocked.</dd>
+    <dt>Checkpoints</dt><dd>Human approval before anything hard to undo: merging, deploying, publishing, paying.</dd>
+  </dl>
+
+  <h3>The smallest loop, then the engineered one</h3>
+  <p>The simplest form is known as the Ralph loop: one shell line that feeds the same prompt file to a coding agent forever.</p>
+  <pre><code>while :; do cat PROMPT.md | claude -p; done</code></pre>
+  <p>It has no verifier, no stop rule and no cost limit. Engineering the loop means adding those three things. The block below is pseudo-code that shows the shape of the loop. It is not a script to run.</p>
+  <pre><code>for pass in 1..8:                      # iteration cap
+    result = run_agent(goal, read_state())
+    if result.blocked: escalate(result.reason); break
+    report = verify()                  # tests + real run, not the agent's word
+    if report.ok: open_pull_request(); break
+    if same_failure_twice(report): escalate(report); break
+    save_state(report)                 # next pass starts from evidence
+    if spent() > budget: break</code></pre>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Failure</th><th>What it looks like</th><th>Guard</th></tr></thead>
+      <tbody>
+        <tr><td>Runaway retries</td><td>Same step, same error, all night</td><td>Iteration cap, budget cap, repeat detection</td></tr>
+        <tr><td>False success</td><td>Agent says done, nothing changed</td><td>Independent verifier that checks the end state</td></tr>
+        <tr><td>Gamed checks</td><td>Agent weakens a test to make it pass</td><td>Protect test files, review test changes by hand</td></tr>
+        <tr><td>Stale context</td><td>Agent trusts an old note</td><td>Re-read outside inputs on every pass</td></tr>
+        <tr><td>Poisoned input</td><td>A fetched page contains instructions</td><td>Treat fetched text as data, keep permissions narrow</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Skip the loop when success cannot be checked, when the task is a one-off, or when the action cannot be undone.</p>
+</section>
+
+<section id="graph" class="stack">
+  <div class="head"><p class="eyebrow">Stage 03</p><h2>Graph engineering</h2></div>
+  <p>A loop leaves one question to the model: what happens next? Graph engineering takes that question away. You draw the workflow as nodes and edges, the workflow decides which node runs next, and the model supplies judgment only inside the nodes that need it.</p>
+
+  <figure class="figure">
+    <div class="scroll">
+      <svg viewBox="0 0 740 232" role="img" aria-label="A graph: plan, research, write, then an evaluate gate. A rejected draft returns to write, at most twice. An approved draft goes to human review, then publish.">
+        <rect class="node" x="14" y="40" width="104" height="48" rx="6"/>
+        <text x="66" y="69" text-anchor="middle">Plan</text>
+        <rect class="node" x="156" y="40" width="104" height="48" rx="6"/>
+        <text x="208" y="69" text-anchor="middle">Research</text>
+        <rect class="node" x="298" y="40" width="104" height="48" rx="6"/>
+        <text x="350" y="69" text-anchor="middle">Write</text>
+        <rect class="gate" x="440" y="40" width="112" height="48" rx="6"/>
+        <text x="496" y="61" text-anchor="middle">Evaluate</text>
+        <text class="small" x="496" y="77" text-anchor="middle">score ≥ 0.8?</text>
+        <rect class="human" x="596" y="40" width="130" height="48" rx="6"/>
+        <text x="661" y="69" text-anchor="middle">Human review</text>
+        <rect class="plain" x="596" y="140" width="130" height="44" rx="6"/>
+        <text x="661" y="167" text-anchor="middle">Publish</text>
+
+        <path class="edge" d="M118 64 H154" marker-end="url(#am)"/>
+        <path class="edge" d="M260 64 H296" marker-end="url(#am)"/>
+        <path class="edge" d="M402 64 H438" marker-end="url(#am)"/>
+        <path class="edge" d="M552 64 H594" marker-end="url(#am)"/>
+        <text class="small" x="573" y="56" text-anchor="middle">pass</text>
+        <path class="edge" d="M661 88 V138" marker-end="url(#am)"/>
+        <text class="small" x="669" y="118">approved</text>
+        <path class="edge back" d="M496 88 C496 150 350 150 350 90" marker-end="url(#ag)"/>
+        <text class="small" x="423" y="164" text-anchor="middle">reject, at most 2 revisions</text>
+
+        <rect class="node" x="14" y="204" width="14" height="14" rx="3"/><text class="small" x="34" y="216">model node</text>
+        <rect class="gate" x="124" y="204" width="14" height="14" rx="3"/><text class="small" x="144" y="216">gate in code</text>
+        <rect class="human" x="240" y="204" width="14" height="14" rx="3"/><text class="small" x="260" y="216">human node</text>
+      </svg>
+    </div>
+    <figcaption>The revision cap and the pass threshold live in routing code. A prompt can be ignored. A branch condition cannot.</figcaption>
+  </figure>
+
+  <dl class="parts">
+    <dt>Nodes</dt><dd>One bounded unit of work: a model call, a whole agent, a plain function, a database query, a policy check, a human approval. Known business rules stay as ordinary code.</dd>
+    <dt>Edges</dt><dd>Which node may run next. Edges can be direct, conditional, parallel, looping, or reserved for errors.</dd>
+    <dt>State</dt><dd>A typed record passed along the graph. Each node reads only the fields it needs, which keeps contexts small and separate.</dd>
+    <dt>Gates</dt><dd>Checks that must pass before a transition is allowed. Hard limits belong here.</dd>
+    <dt>Checkpoints</dt><dd>Saved state, so a run can pause for a person, resume after a crash, or be replayed to find a bug.</dd>
+  </dl>
+
+  <h3>Common shapes</h3>
+  <ul class="plain">
+    <li><b>Chain.</b> Fixed stages, each one checkable.</li>
+    <li><b>Router.</b> Classify the request, send it to a specialist branch.</li>
+    <li><b>Parallel.</b> Independent tasks at the same time. Tasks that secretly depend on each other give inconsistent results.</li>
+    <li><b>Orchestrator and workers.</b> One node plans and delegates. It does not do the work itself.</li>
+    <li><b>Generator and evaluator.</b> One writes, another grades, repeat up to a cap.</li>
+  </ul>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Layer</th><th>You design</th><th>Who picks the next step</th></tr></thead>
+      <tbody>
+        <tr><td>Prompt</td><td>One instruction</td><td>You, every time</td></tr>
+        <tr><td>Agent</td><td>Tools, context, permissions</td><td>The model</td></tr>
+        <tr><td>Loop</td><td>Repeat, verify, stop</td><td>The model inside a pass, your checks between passes</td></tr>
+        <tr><td>Graph</td><td>Nodes, edges, gates, state</td><td>The workflow</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">The layers stack. A graph of badly verified loops fails the same way one bad loop does, with more parts to watch. If most of your workflow is deterministic, plain code and a queue may be all you need.</p>
+</section>
+
+<section id="setup" class="stack">
+  <div class="head"><p class="eyebrow">Stage 04</p><h2>The Lauren Tan setup</h2></div>
+  <p>Lauren Tan is an engineer at SpaceXAI who works on Cursor and GrokBot, and was previously on the React Compiler team at Meta and at Netflix. In late 2026 she published a one-hour course and several talks on how her team runs agents around the clock. Her line from those talks: "I almost never look at code anymore."</p>
+
+  <div class="stats">
+    <div><b>~20</b><span>PRs merged overnight</span></div>
+    <div><b>1,000+</b><span>agent PRs in a month</span></div>
+    <div><b>600+</b><span>refactoring PRs done first</span></div>
+  </div>
+  <p class="note">These figures are her own, reported in talks and repeated in recaps. They count pull requests, not quality, and nobody outside has audited them. Most details below come from recaps of her talks. Watch the originals before copying specifics.</p>
+
+  <h3>The trust curve, in order</h3>
+  <p>She did not start with a swarm. Each step was added after watching agents fail without it, and auto-merge came last.</p>
+  <ol class="curve">
+    <li><div><h3>Watch one agent locally</h3><p>Run a single agent on your machine with tool calls visible. Note what it reads, where it gets lost, and which mistakes repeat.</p></div></li>
+    <li><div><h3>Make the codebase agent-friendly</h3><p>The 600 refactoring PRs went here. Keep each feature's code together, enforce module boundaries in CI, and ban patterns agents misuse. Her team bans React's <code>useEffect</code> and ordinary code comments. The aim is that the shortest path is also the correct one.</p></div></li>
+    <li><div><h3>Turn review comments into rules</h3><p>Any correction a human gives twice becomes a lint rule, a type, or a CI check. Instruction files such as <code>AGENTS.md</code> help, but an agent can forget them. A failing build cannot be forgotten.</p></div></li>
+    <li><div><h3>Draw a feature map</h3><p>A file that connects what users see (screens, shortcuts, menu entries) to where the code lives. It lets an agent turn "the sidebar is broken" into a file path.</p></div></li>
+    <li><div><h3>Write verification skills</h3><p>Reusable instructions that make the agent launch the real app, reproduce the problem the way a user would, fix it, and check again. It saves screenshots, logs and traces as evidence. She also suggests a referee from a different model family, since a model is lenient with its own work.</p></div></li>
+    <li><div><h3>Package how you work as skills</h3><p>Her open-source pstack is a set of skills such as <code>/architect</code> and <code>/tdd</code>. Each one encodes a habit a senior engineer would otherwise have to repeat in every prompt.</p></div></li>
+    <li><div><h3>Close the loop</h3><p>With verification in place, a <code>/loop</code> can run unattended: work, verify, retry, stop. Her course includes a loop that also improves its own skills when it finds a gap.</p></div></li>
+    <li><div><h3>Move to the cloud</h3><p>Each agent gets its own virtual machine and its own branch, and hands back a draft PR. Isolation is what makes twenty at once safe.</p></div></li>
+    <li><div><h3>Give agents roles</h3><p>Now it is a graph. Named agents with separate jobs pass work to each other, and she manages them the way a lead manages a team.</p></div></li>
+    <li><div><h3>Turn on auto-merge last</h3><p>Only once the mechanical gates hold, rollbacks are quick, and production is monitored.</p></div></li>
+  </ol>
+
+  <h3>The team</h3>
+  <div class="roles">
+    <div class="role"><h3>Chief of staff</h3><p>The agent she talks to. It can reach every other agent and routes work to them.</p></div>
+    <div class="role"><h3>Feature bots</h3><p>One per product area. Each owns the bugs for its feature.</p></div>
+    <div class="role"><h3>Triage bot</h3><p>Takes a bug report, boots a cloud desktop, reproduces it, and checks whether main already has a fix. Hers is called Benny.</p></div>
+    <div class="role"><h3>Engineering bot</h3><p>Manages a cloud coding agent that writes the change and opens the PR.</p></div>
+    <div class="role"><h3>Referee</h3><p>A different model that judges results, so no agent grades itself.</p></div>
+  </div>
+</section>
+
+<section id="build" class="stack">
+  <div class="head"><p class="eyebrow">Your turn</p><h2>Build your own version</h2></div>
+  <p class="note">Before you start: you need to be comfortable in a terminal, know basic git (branches and pull requests), and be able to read the code in your own project. You do not need Python or any other particular language.</p>
+  <p>This works with any coding agent. Do the steps in order and stay on each one until it is boring. Your ticks are saved in this browser.</p>
+  <p>Each step has an example. They all use one small project, the original Tomatuh Patch game (version 1 of this site): a page of tomatoes you tap to read their notes. The file names are real. The check script and test are sketches to adapt, not files that exist yet.</p>
+  <p><button type="button" class="btn" id="toggle-ex">Open all examples</button></p>
+  <ul class="checks" id="checks">
+    <li><label><input type="checkbox" id="c1"><span><b>Run one agent on a real task and watch it</b><small>Keep tool calls visible. Write down three things it got wrong.</small></span></label>
+      <details open><summary>Example</summary><p>Give it one small, real task and keep notes on what goes wrong.</p><pre><code>Task: "Add a new tomato called Sol Flare with a solar hat."
+
+What I saw go wrong:
+1. It drew the hat in game.js. Drawing belongs in characters.js.
+2. It said "done" without ever opening the page.
+3. It rewrote layout CSS and broke the page on iPhone Safari.</code></pre></details></li>
+    <li><label><input type="checkbox" id="c2"><span><b>Write an instruction file</b><small>An <code>AGENTS.md</code> or <code>CLAUDE.md</code> with how to build, test and run the project, plus the three mistakes from step one.</small></span></label>
+      <details><summary>Example</summary><p>Short, factual, and it includes the three mistakes from step one.</p><pre><code># AGENTS.md: Tomatuh Patch
+Static site, no build step. Open index.html to run it.
+
+- characters.js  how each tomato is drawn (128x128 box)
+- game.js        taps, notes, the lucky tomato, the redirect
+- style.css      layout. Never use the `inset` shorthand,
+                 it breaks iOS Safari.
+
+All drawing code goes in characters.js.
+Before you say done: run ./check.sh and open the page.</code></pre></details></li>
+    <li><label><input type="checkbox" id="c3"><span><b>Make one command prove the work</b><small>A single script that runs tests, types and lint. If it passes, the change is probably fine.</small></span></label>
+      <details><summary>Example</summary><p>One script. If it exits 0, the basics hold.</p><pre><code>#!/bin/sh
+# check.sh
+set -e
+node --check characters.js     # syntax
+node --check game.js
+node tests/smoke.mjs           # load page, tap a tomato, expect a note
+echo "all checks passed"</code></pre></details></li>
+    <li><label><input type="checkbox" id="c4"><span><b>Turn your most repeated correction into a rule</b><small>A lint rule or CI check, so the agent hits a wall instead of a reminder.</small></span></label>
+      <details><summary>Example</summary><p>You have told the agent twice not to use inset. Make the check fail instead.</p><pre><code># added to check.sh
+if grep -n "inset:" style.css; then
+  echo "Use top/left/width/height, not inset (iOS Safari)"
+  exit 1
+fi</code></pre></details></li>
+    <li><label><input type="checkbox" id="c5"><span><b>Write a feature map</b><small>One file listing each user-facing feature and the folder that implements it.</small></span></label>
+      <details><summary>Example</summary><p>Player-facing words on the left, code on the right.</p><pre><code>What the player sees           Where it lives
+-----------------------------  --------------------------------
+A tomato's face and hat        characters.js: body() eyes() hat()
+Tap a tomato, read its note    game.js, .flipped in style.css
+Lucky tomato and confetti      game.js, #confetti
+Five-second countdown          #toast in index.html, game.js
+Play again button              #again in index.html, game.js</code></pre></details></li>
+    <li><label><input type="checkbox" id="c6"><span><b>Write a verification skill</b><small>Steps for starting the real app, reproducing an issue, and saving a screenshot or log as proof. Run it for real once.</small></span></label>
+      <details><summary>Example</summary><p>Written as steps the agent follows every time, ending in saved proof.</p><pre><code># skill: verify-in-browser
+1. Serve the folder:  python3 -m http.server 8000
+2. Open http://localhost:8000 at 390x844 (phone size).
+3. Tap three tomatoes. Each one must flip and show a note.
+4. Save a screenshot to evidence/&lt;task&gt;.png
+5. Read the console. Any error means FAIL.
+6. Stop the server.</code></pre></details></li>
+    <li><label><input type="checkbox" id="c7"><span><b>Run your first loop with limits</b><small>Pick a goal a machine can check. Set an iteration cap and a budget. Stay and watch the first runs.</small></span></label>
+      <details><summary>Example</summary><p>A checkable goal, a cap of six passes, and the check decides when to stop.</p><pre><code># GOAL.md
+All 17 tomatoes have a name, a hat and a note.
+./check.sh passes. If you are stuck, write BLOCKED.md and stop.
+
+# run-loop.sh
+for pass in 1 2 3 4 5 6; do
+  claude -p "$(cat GOAL.md)"
+  [ -f BLOCKED.md ] &amp;&amp; break
+  ./check.sh &amp;&amp; break
+done</code></pre></details></li>
+    <li><label><input type="checkbox" id="c8"><span><b>Isolate each agent</b><small>A separate worktree or cloud machine and a separate branch per agent. Output is a draft PR.</small></span></label>
+      <details><summary>Example</summary><p>Two agents, two folders, two branches. Neither can step on the other.</p><pre><code>git worktree add ../tomatuh-hats  -b agent/new-hats
+git worktree add ../tomatuh-sound -b agent/tap-sounds
+
+# run one agent in each folder; each ends with a draft PR</code></pre></details></li>
+    <li><label><input type="checkbox" id="c9"><span><b>Split into two roles</b><small>One agent does the work, a second one reviews it. Use a different model for the reviewer if you can.</small></span></label>
+      <details><summary>Example</summary><p>The reviewer never wrote the code and is not allowed to fix it.</p><pre><code>Builder:  "Add a pirate tomato. Follow AGENTS.md.
+           Finish by running the verify-in-browser skill."
+
+Reviewer: "You did not write this change. Read the diff,
+           run verify-in-browser yourself, and reply
+           PASS or FAIL with the screenshot path.
+           Do not edit any file."</code></pre></details></li>
+    <li><label><input type="checkbox" id="c10"><span><b>Add a router and draw the graph</b><small>A coordinator that hands tasks to specialists. Put caps and approvals on the edges, in code.</small></span></label>
+      <details><summary>Example</summary><p>The routing and the caps are plain code. The agents only do the work inside each box.</p><pre><code>new issue
+  → router (code): label is bug | art | idea
+      bug  → reproduce → fix → verify → reviewer
+      art  → draw tomato → screenshot → human look
+      idea → write a short plan → human decides
+
+reviewer says FAIL → back to fix (at most 2 times)
+still failing       → stop and ask a human</code></pre></details></li>
+    <li><label><input type="checkbox" id="c11"><span><b>Earn auto-merge</b><small>Start with the lowest-risk kind of change. Require every gate, a fast rollback, and monitoring before widening it.</small></span></label>
+      <details><summary>Example</summary><p>Start with the safest kind of change and write the rule down.</p><pre><code>Auto-merge only when ALL are true:
+- the diff touches only names or notes in characters.js
+- the diff is under 30 lines
+- ./check.sh passes and the reviewer said PASS
+
+Everything else waits for me.
+If the live page breaks: git revert the merge, then look.</code></pre></details></li>
+  </ul>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <p class="progress" id="progress" aria-live="polite">0 of 11 done</p>
+</section>
+
+<footer class="sources">
+  <b>Sources</b>
+  <ul>
+    <li><a href="https://xiaohu.ai/en/article/cursor-agent-team-24x7/">XiaoHu.AI recap of Lauren Tan's agent team talk</a></li>
+    <li><a href="https://aipeoplewiki.com/people/lauren-tan/">AI People Wiki: Lauren Tan</a></li>
+    <li><a href="https://www.youtube.com/watch?v=kGXnNfmvhv4">Lauren Tan masterclass on YouTube</a></li>
+    <li><a href="https://github.com/cursor/plugins">pstack, in the cursor/plugins repo</a></li>
+    <li><a href="https://addyosmani.com/blog/loop-engineering">Addy Osmani: Loop Engineering</a></li>
+    <li><a href="https://www.olostep.com/blog/loop-engineering">Olostep: Loop engineering</a></li>
+    <li><a href="https://www.analyticsvidhya.com/blog/2026/07/graph-engineering/">Analytics Vidhya: Graph engineering for AI agents</a></li>
+    <li><a href="https://towardsdatascience.com/graph-engineering-for-ai-agents-from-prompts-and-loops-to-workflows/">Towards Data Science: From prompts and loops to workflows</a></li>
+  </ul>
+</footer>
+
 </div>
-<button id="again" hidden aria-label="Play again and cancel the trip to ChatGPT">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 1 7M4 4v7h7"/></svg>
-</button>
-<p class="sr" role="status" id="message"></p>
+
+<script>
+(function () {
+  var KEY = "alg-checks";
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("#checks input"));
+  var out = document.getElementById("progress");
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  function render() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    out.textContent = n === boxes.length ? "All " + n + " done. Your patch is fully grown." : n + " of " + boxes.length + " done";
+    document.getElementById("bar").style.width = (n / boxes.length * 100) + "%";
+  }
+  boxes.forEach(function (b) {
+    if (saved[b.id]) b.checked = true;
+    b.addEventListener("change", function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      render();
+    });
+  });
+  render();
+  var tog = document.getElementById("toggle-ex");
+  var exs = Array.prototype.slice.call(document.querySelectorAll("#checks details"));
+  tog.addEventListener("click", function () {
+    var open = exs.some(function (d) { return !d.open; });
+    exs.forEach(function (d) { d.open = open; });
+    tog.textContent = open ? "Close all examples" : "Open all examples";
+  });
+})();
+</script>
 </body>
 </html>
