@@ -57,6 +57,7 @@ body {
   font-family: var(--body); font-size: 17px; line-height: 1.62;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 .wrap {
   max-width: 46rem; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -88,6 +89,11 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--code-bg); 
 .top svg { display: block; width: 100%; height: 100%; }
 .top:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pop); }
 .top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tracks { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.track[aria-pressed="true"] { background: var(--badge); color: var(--badge-ink); }
+.track[aria-pressed="false"] { background: var(--surface); }
+.eg { background: var(--human-soft); border: 2px dashed var(--human); border-radius: 14px; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.eg b { font-family: var(--hand); font-weight: 400; font-size: 1.05rem; color: var(--human); }
 .credit { font-size: 0.92rem; color: var(--muted); max-width: 38rem; padding-top: 0.8rem; border-top: 2px dashed var(--line); }
 .hero {
   background: var(--surface); border: 2px solid var(--edge); border-radius: 22px; box-shadow: 6px 6px 0 var(--pop);
@@ -292,6 +298,7 @@ ol.curve p { color: var(--muted); }
     <dt>Permissions</dt><dd>What it may do without asking. Reading is usually free. Deleting, deploying and spending usually need approval.</dd>
     <dt>Memory</dt><dd>Notes that survive between runs. Files and git history are more dependable than a long chat.</dd>
   </dl>
+  <div class="eg"><b>For virtual assistants</b><p>You ask an assistant to find a time for a tasting with a customer next week. It reads the calendar, reads the customer's last email, proposes two free slots and drafts the invite. You never told it which tool to open. It chose each step itself, which is what makes it an agent.</p></div>
   <p>Inside one run the agent already cycles through think, act, observe. Nobody outside the model controls that cycle. The next two stages are about adding control from outside.</p>
 </section>
 
@@ -369,6 +376,7 @@ ol.curve p { color: var(--muted); }
     <dt>Checkpoints</dt><dd>Human approval before anything hard to undo: merging, deploying, publishing, paying.</dd>
   </dl>
 
+  <div class="eg"><b>For virtual assistants</b><p>Every morning (the trigger) the assistant drafts replies to unanswered email, checks each draft against your checklist (verification), redrafts once if a check fails, and stops after one pass through the inbox (the stop rule). Nothing is sent until you approve it (the checkpoint).</p></div>
   <h3>The smallest loop, then the engineered one</h3>
   <p>The simplest form is known as the Ralph loop: one shell line that feeds the same prompt file to a coding agent forever.</p>
   <pre><code>while :; do cat PROMPT.md | claude -p; done</code></pre>
@@ -471,6 +479,7 @@ ol.curve p { color: var(--muted); }
     <dt>Checkpoints</dt><dd>Saved state, so a run can pause for a person, resume after a crash, or be replayed to find a bug.</dd>
   </dl>
 
+  <div class="eg"><b>For virtual assistants</b><p>Sorting incoming email by type and giving each type its own path is a graph. Invoices go to a lookup step, bookings go to the calendar, complaints go straight to you. A fixed rule does the sorting, and the assistant only works inside each step.</p></div>
   <h3>Common shapes</h3>
   <ul class="plain">
     <li><b>Chain.</b> Fixed stages, each one checkable.</li>
@@ -520,6 +529,7 @@ ol.curve p { color: var(--muted); }
     <li><div><h3>Turn on auto-merge last</h3><p>Only once the mechanical gates hold, rollbacks are quick, and production is monitored.</p></div></li>
   </ol>
 
+  <div class="eg"><b>For virtual assistants</b><p>The same team shape works without code: one coordinator chat you talk to, one specialist per job (inbox, calendar, invoices), a checker that reviews their drafts, and you approving anything that leaves.</p></div>
   <h3>The team</h3>
   <div class="roles">
     <div class="role"><h3>Chief of staff</h3><p>The agent she talks to. It can reach every other agent and routes work to them.</p></div>
@@ -532,11 +542,23 @@ ol.curve p { color: var(--muted); }
 
 <section id="build" class="stack">
   <div class="head"><p class="eyebrow">Your turn</p><h2>Build your own version</h2></div>
+  <p>Pick the track that matches your work. The steps are the same idea in both; the examples change.</p>
+  <div class="tracks" role="group" aria-label="Choose your track">
+    <button type="button" class="btn track" id="track-dev" data-track="dev" aria-pressed="true">Developer</button>
+    <button type="button" class="btn track" id="track-va" data-track="va" aria-pressed="false">Virtual assistant</button>
+  </div>
+  <div class="stack" data-track="dev">
   <p class="note">Before you start: you need to be comfortable in a terminal, know basic git (branches and pull requests), and be able to read the code in your own project. You do not need Python or any other particular language.</p>
   <p>This works with any coding agent. Do the steps in order and stay on each one until it is boring. Your ticks are saved in this browser.</p>
   <p>Each step has an example. They all use one small project, the original Tomatuh Patch game (version 1 of this site): a page of tomatoes you tap to read their notes. The file names are real. The check script and test are sketches to adapt, not files that exist yet.</p>
+  </div>
+  <div class="stack" data-track="va" hidden>
+  <p class="note">Before you start: you need an AI assistant that can connect to email, calendar and documents, and your client's permission to use it on their data. You do not need to write code.</p>
+  <p>This works with any assistant that has those connections. Do the steps in order and stay on each one until it is boring. Your ticks are saved in this browser.</p>
+  <p>Each step has an example. They all use one made-up client, Harbor Catering, whose inbox, calendar and invoices you manage. Swap in your own client's rules and tools.</p>
+  </div>
   <p><button type="button" class="btn" id="toggle-ex">Open all examples</button></p>
-  <ul class="checks" id="checks">
+  <ul class="checks" id="checks" data-track="dev">
     <li><label><input type="checkbox" id="c1"><span><b>Run one agent on a real task and watch it</b><small>Keep tool calls visible. Write down three things it got wrong.</small></span></label>
       <details open><summary>Example</summary><p>Give it one small, real task and keep notes on what goes wrong.</p><pre><code>Task: "Add a new tomato called Sol Flare with a solar hat."
 
@@ -627,6 +649,103 @@ still failing       → stop and ask a human</code></pre></details></li>
 Everything else waits for me.
 If the live page breaks: git revert the merge, then look.</code></pre></details></li>
   </ul>
+  <ul class="checks" id="checks-va" data-track="va" hidden>
+    <li><label><input type="checkbox" id="v1"><span><b>Watch one assistant do one real task</b><small>Stay in the chat and read every step it takes. Write down three things it got wrong.</small></span></label>
+      <details open><summary>Example</summary><p>Pick a small task from today's work and tell it not to send anything.</p><pre><code>Task: "Draft replies to the 10 unanswered emails in the
+client's inbox. Do not send anything."
+
+What I saw go wrong:
+1. Too formal. The client writes short and friendly.
+2. It offered a meeting time that was already booked.
+3. It quoted a price from an old email, not the price list.</code></pre></details></li>
+    <li><label><input type="checkbox" id="v2"><span><b>Write a "How we work" document</b><small>One page the assistant reads before every task: tone, rules, where things are, plus the three mistakes from step one.</small></span></label>
+      <details><summary>Example</summary><p>Short and specific. Each line is something you would otherwise repeat.</p><pre><code># How we work: Harbor Catering (client)
+
+Tone: warm and short. First names. Sign off "Thanks, Dana".
+Prices: only from "Price list 2026" in Drive.
+        Never from old emails.
+Meetings: Tue to Thu, 10:00 to 16:00.
+          Check the calendar before offering a time.
+Never send, pay, delete or accept an invite without my OK.</code></pre></details></li>
+    <li><label><input type="checkbox" id="v3"><span><b>Make one checklist prove the work</b><small>A short list of yes or no checks the assistant runs on its own draft before it shows you anything.</small></span></label>
+      <details><summary>Example</summary><p>If every line is a yes, the draft is probably fine.</p><pre><code>Before you show me a draft, confirm each line:
+[ ] every date and time was checked against the calendar
+[ ] every price matches the price list
+[ ] the name is spelled the way they sign their emails
+[ ] nothing is promised that the client has not approved
+[ ] the reply is under 120 words
+
+If any line is a no, fix it first and tell me what you fixed.</code></pre></details></li>
+    <li><label><input type="checkbox" id="v4"><span><b>Turn your most repeated correction into a rule</b><small>A fixed rule or template, so the assistant cannot make that mistake quietly again.</small></span></label>
+      <details><summary>Example</summary><p>You have said "don't quote prices from memory" twice. Make it a rule with proof.</p><pre><code>Rule: any draft that mentions a price must show, under
+the draft, the exact row copied from "Price list 2026".
+
+No row to show? Do not state a price.
+Write "I'll confirm the price for you today" instead.</code></pre></details></li>
+    <li><label><input type="checkbox" id="v5"><span><b>Write a "where things live" map</b><small>One list that connects what the client asks for to the folder, sheet or calendar that holds it.</small></span></label>
+      <details><summary>Example</summary><p>The client's words on the left, the place on the right.</p><pre><code>What the client asks for      Where it lives
+----------------------------  ------------------------------
+"Send them the menu"          Drive / Menus / Current
+"What do they still owe?"     Invoices sheet, column F
+"Book a tasting"              Calendar "Tastings", 45 minutes
+"Any allergies?"              Contact notes in the CRM
+"Where's the contract?"       Drive / Clients / (name) / Signed</code></pre></details></li>
+    <li><label><input type="checkbox" id="v6"><span><b>Write a verification routine</b><small>Steps the assistant follows to prove a task is really done, ending in something you can look at.</small></span></label>
+      <details><summary>Example</summary><p>Run it for real once yourself before you trust it.</p><pre><code># routine: check a booked meeting
+1. Open the calendar event. Confirm date, time,
+   time zone and both guests.
+2. Confirm nothing else is booked within 30 minutes.
+3. Confirm the invite email is a draft, not sent.
+4. Paste the event link and the draft into today's log.</code></pre></details></li>
+    <li><label><input type="checkbox" id="v7"><span><b>Run your first loop with limits</b><small>A repeating task with a clear finish line, a cap on how many items, and nothing sent without you.</small></span></label>
+      <details><summary>Example</summary><p>A goal you can check, at most 20 items, one retry each.</p><pre><code>Goal: every invoice unpaid for more than 14 days
+      has a reminder email in Drafts.
+
+For each one (at most 20):
+  draft the reminder
+  run the checklist from step 3
+  a check fails?  fix it once
+  still failing?  label it "needs me" and move on
+
+Stop when the list is done or you reach 20.
+Send nothing. Give me a summary at the end.</code></pre></details></li>
+    <li><label><input type="checkbox" id="v8"><span><b>Give each assistant its own lane</b><small>A separate chat and separate access for each job. Each one hands back drafts, never finished actions.</small></span></label>
+      <details><summary>Example</summary><p>Three jobs, three sets of permissions. None can do the others' work.</p><pre><code>Inbox assistant     can read mail and create drafts
+                    cannot send
+Calendar assistant  can read the calendar and propose times
+                    cannot accept or decline invites
+Invoice assistant   can read the invoice sheet
+                    cannot edit it
+
+Each writes to its own section of the daily log.</code></pre></details></li>
+    <li><label><input type="checkbox" id="v9"><span><b>Split into two roles</b><small>One assistant drafts, a second one checks. Use a different AI for the checker if you can.</small></span></label>
+      <details><summary>Example</summary><p>The checker never wrote the draft and is not allowed to rewrite it.</p><pre><code>Drafter: "Reply to this email. Follow How we work."
+
+Checker (a new chat):
+        "You did not write this draft. Check it against
+         the checklist and the price list. Reply PASS or
+         FAIL with reasons. Do not rewrite it."</code></pre></details></li>
+    <li><label><input type="checkbox" id="v10"><span><b>Add a sorter and draw the graph</b><small>Sort incoming work by type and give each type its own path, with caps and your approval built in.</small></span></label>
+      <details><summary>Example</summary><p>The sorting and the limits are fixed rules. The assistants only do the work inside each step.</p><pre><code>new email
+  → sort: invoice | booking | complaint | other
+      invoice   → look up the sheet → draft → checker
+      booking   → check calendar → offer 2 times → checker
+      complaint → summarise → straight to me
+      other     → draft → checker
+
+checker says FAIL → redraft (at most 2 times)
+still failing       → straight to me
+everything          → my approval → send</code></pre></details></li>
+    <li><label><input type="checkbox" id="v11"><span><b>Earn auto-send</b><small>Start with the lowest-risk kind of message. Keep a log, and switch it off after any mistake.</small></span></label>
+      <details><summary>Example</summary><p>Write the rule down before you turn anything on.</p><pre><code>Auto-send only when ALL are true:
+- it is a meeting confirmation for a time I already approved
+- it uses the fixed template word for word
+- the checker said PASS
+
+Everything else waits for me.
+Every auto-sent message goes in the log. I read it each evening.
+One mistake: auto-send is off for a week.</code></pre></details></li>
+  </ul>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
   <p class="progress" id="progress" aria-live="polite">0 of 11 done</p>
 </section>
@@ -653,17 +772,29 @@ If the live page breaks: git revert the merge, then look.</code></pre></details>
 
 <script>
 (function () {
-  var KEY = "alg-checks";
-  var boxes = Array.prototype.slice.call(document.querySelectorAll("#checks input"));
+  var KEY = "alg-checks", TKEY = "alg-track";
+  var slice = function (n) { return Array.prototype.slice.call(n); };
+  var saved = {}, track = "dev";
+  try {
+    saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+    track = localStorage.getItem(TKEY) === "va" ? "va" : "dev";
+  } catch (e) { saved = {}; }
+  var build = document.getElementById("build");
   var out = document.getElementById("progress");
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  var bar = document.getElementById("bar");
+  var tog = document.getElementById("toggle-ex");
+  function list() { return document.getElementById(track === "va" ? "checks-va" : "checks"); }
   function render() {
+    var boxes = slice(list().querySelectorAll("input"));
     var n = boxes.filter(function (b) { return b.checked; }).length;
     out.textContent = n === boxes.length ? "All " + n + " done. Your patch is fully grown." : n + " of " + boxes.length + " done";
-    document.getElementById("bar").style.width = (n / boxes.length * 100) + "%";
+    bar.style.width = (n / boxes.length * 100) + "%";
   }
-  boxes.forEach(function (b) {
+  function examples() { return slice(list().querySelectorAll("details")); }
+  function label() {
+    tog.textContent = examples().some(function (d) { return !d.open; }) ? "Open all examples" : "Close all examples";
+  }
+  slice(build.querySelectorAll(".checks input")).forEach(function (b) {
     if (saved[b.id]) b.checked = true;
     b.addEventListener("change", function () {
       saved[b.id] = b.checked;
@@ -671,14 +802,28 @@ If the live page breaks: git revert the merge, then look.</code></pre></details>
       render();
     });
   });
-  render();
-  var tog = document.getElementById("toggle-ex");
-  var exs = Array.prototype.slice.call(document.querySelectorAll("#checks details"));
+  function setTrack(t, store) {
+    track = t;
+    slice(build.querySelectorAll("[data-track]")).forEach(function (el) {
+      var on = el.getAttribute("data-track") === t;
+      if (el.classList.contains("track")) el.setAttribute("aria-pressed", String(on));
+      else el.hidden = !on;
+    });
+    if (store) { try { localStorage.setItem(TKEY, t); } catch (e) {} }
+    label();
+    render();
+  }
+  slice(build.querySelectorAll(".track")).forEach(function (b) {
+    b.addEventListener("click", function () { setTrack(b.getAttribute("data-track"), true); });
+  });
   tog.addEventListener("click", function () {
+    var exs = examples();
     var open = exs.some(function (d) { return !d.open; });
     exs.forEach(function (d) { d.open = open; });
-    tog.textContent = open ? "Close all examples" : "Open all examples";
+    label();
   });
+  setTrack(track, false);
+
   var upBtn = document.getElementById("top");
   function onScroll() { upBtn.hidden = window.scrollY < 600; }
   window.addEventListener("scroll", onScroll, { passive: true });
