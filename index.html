@@ -77,8 +77,8 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--code-bg); 
 .lede { font-size: 1.2rem; color: var(--muted); max-width: 38rem; }
 .eyebrow { font-family: var(--hand); font-size: 1.05rem; color: var(--accent); }
 .mast { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
-.mast > div { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; flex: 1 1 16rem; }
-.mascot { width: 132px; height: 132px; flex: none; transform-origin: 50% 90%; animation: bob 3.2s ease-in-out infinite; }
+.mast > div { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; flex: 1 1 10rem; gap: 0.6rem; }
+.mascot { width: clamp(96px, 24vw, 168px); height: clamp(96px, 24vw, 168px); flex: none; transform-origin: 50% 90%; animation: bob 3.2s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-5px) rotate(-3deg); } }
 .back { align-self: flex-start; font-weight: 600; }
 .top {
@@ -94,6 +94,28 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--code-bg); 
 .track[aria-pressed="false"] { background: var(--surface); }
 .eg { background: var(--human-soft); border: 2px dashed var(--human); border-radius: 14px; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
 .eg b { font-family: var(--hand); font-weight: 400; font-size: 1.05rem; color: var(--human); }
+.startbox {
+  background: var(--gate-soft); border: 2px solid var(--edge); border-radius: 22px; box-shadow: 6px 6px 0 var(--pop);
+  padding: clamp(1.1rem, 4vw, 1.8rem); display: flex; flex-direction: column; gap: 1rem;
+}
+.startbox h2 { font-size: clamp(1.5rem, 4.5vw, 2rem); }
+.try { background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.try b { font-family: var(--hand); font-weight: 400; font-size: 1.1rem; color: var(--accent); }
+.hero { position: relative; }
+.peek { position: absolute; z-index: -1; top: -33px; right: 28px; width: 120px; height: 40px; pointer-events: none; }
+.bubble {
+  position: relative; align-self: flex-start; padding: 0.25rem 0.9rem;
+  background: var(--bg); border: 2px solid var(--edge); border-radius: 16px;
+  font-family: var(--hand); font-size: 1.1rem; line-height: 1.3;
+}
+.bubble::before {
+  content: ""; position: absolute; left: -8px; top: 50%; width: 12px; height: 12px; background: var(--bg);
+  border-left: 2px solid var(--edge); border-bottom: 2px solid var(--edge); transform: translateY(-50%) rotate(45deg);
+}
+h1 i { font-style: normal; color: var(--tomato); }
+.chip { align-self: flex-start; padding: 0.2rem 0.9rem; font-size: 0.95rem; background: var(--human-soft); border: 2px solid var(--edge); border-radius: 999px; }
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
 .credit { font-size: 0.92rem; color: var(--muted); max-width: 38rem; padding-top: 0.8rem; border-top: 2px dashed var(--line); }
 .hero {
   background: var(--surface); border: 2px solid var(--edge); border-radius: 22px; box-shadow: 6px 6px 0 var(--pop);
@@ -108,7 +130,7 @@ section .eyebrow {
 .bar { height: 16px; background: var(--code-bg); border: 2px solid var(--edge); border-radius: 999px; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--tomato); transition: width 0.3s ease; }
 @keyframes march { to { stroke-dashoffset: -18; } }
-@media (prefers-reduced-motion: reduce) { .mascot, svg .edge.back { animation: none; } .ladder a, .bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mascot, .blink, svg .edge.back { animation: none; } .ladder a, .bar i { transition: none; } }
 
 /* ladder of stages in the header */
 .ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
@@ -189,6 +211,7 @@ ol.curve p { color: var(--muted); }
 
 .stats { display: flex; flex-wrap: wrap; gap: 0.9rem 1rem; }
 .stats div { display: flex; flex-direction: column; background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 4px 4px 0 var(--pop); padding: 0.6rem 1.1rem 0.7rem; transform: rotate(-1.5deg); }
+.stats div { align-self: flex-start; max-width: 16rem; }
 .stats div:nth-child(2) { transform: rotate(1deg); }
 .stats div:nth-child(3) { transform: rotate(-0.5deg); }
 .stats b { color: var(--accent); font-family: var(--display); font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
@@ -240,6 +263,12 @@ ol.curve p { color: var(--muted); }
   <path d="M12 6.5c-2.5-2.5-5.5-2-6.5-.6 2.4.2 3.8 1 5 2.6zM12 6.5c2.5-2.5 5.5-2 6.5-.6-2.4.2-3.8 1-5 2.6z" fill="#4e9a3e" stroke="#3a2a24" stroke-width="1.2" stroke-linejoin="round"/>
   <ellipse cx="8.6" cy="11" rx="1.8" ry="1.1" fill="#fff" opacity=".55"/>
 </symbol>
+<symbol id="tomface" viewBox="0 0 24 24">
+  <use href="#tom"/>
+  <ellipse cx="9" cy="13.2" rx="1.1" ry="1.6" fill="#3a2a24"/><ellipse cx="15" cy="13.2" rx="1.1" ry="1.6" fill="#3a2a24"/>
+  <path d="M9.6 16.4q2.4 2 4.8 0" fill="none" stroke="#3a2a24" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="6.9" cy="15.6" r="1.3" fill="#ff8a76" opacity=".6"/><circle cx="17.1" cy="15.6" r="1.3" fill="#ff8a76" opacity=".6"/>
+</symbol>
   <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-m" d="M0 0 L10 5 L0 10 z"/></marker>
   <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-g" d="M0 0 L10 5 L0 10 z"/></marker>
 </defs></svg>
@@ -247,6 +276,7 @@ ol.curve p { color: var(--muted); }
 
 <header class="stack">
   <div class="hero">
+  <svg class="peek" viewBox="0 0 120 40" aria-hidden="true"><use href="#tomface" x="0" y="6" width="34" height="34"/><use href="#tomface" x="40" y="0" width="40" height="40"/><use href="#tomface" x="86" y="6" width="34" height="34"/></svg>
   <div class="mast">
     <svg class="mascot" viewBox="0 0 128 128" aria-hidden="true">
       <ellipse cx="64" cy="119" rx="32" ry="5" fill="#7a5a3a" opacity=".3"/>
@@ -262,8 +292,8 @@ ol.curve p { color: var(--muted); }
         <ellipse cx="48" cy="70" rx="7.5" ry="9" fill="#fffaf2" stroke-width="1.4"/>
         <ellipse cx="80" cy="70" rx="7.5" ry="9" fill="#fffaf2" stroke-width="1.4"/>
       </g>
-      <ellipse cx="48" cy="69" rx="3.6" ry="5.2" fill="#3a2a24"/>
-      <ellipse cx="80" cy="69" rx="3.6" ry="5.2" fill="#3a2a24"/>
+      <ellipse cx="48" cy="69" rx="3.6" ry="5.2" fill="#3a2a24" class="blink"/>
+      <ellipse cx="80" cy="69" rx="3.6" ry="5.2" fill="#3a2a24" class="blink"/>
       <circle cx="46" cy="66" r="2" fill="#fff"/><circle cx="78" cy="66" r="2" fill="#fff"/>
       <g fill="none" stroke="#3a2a24" stroke-width="2.4" stroke-linecap="round">
         <circle cx="48" cy="70" r="12.5"/><circle cx="80" cy="70" r="12.5"/><path d="M60.5 70h7"/>
@@ -272,20 +302,34 @@ ol.curve p { color: var(--muted); }
       <circle cx="34" cy="88" r="5" fill="#ff8a76" opacity=".5"/><circle cx="94" cy="88" r="5" fill="#ff8a76" opacity=".5"/>
     </svg>
     <div>
-      <p class="eyebrow">Tomatuh Patch field guide</p>
-      <h1>Agents, Loops, Graphs</h1>
+      <p class="bubble">Hi, I'm Tomatuh. Welcome to my field guide!</p>
+      <h1>Agents<i>,</i> Loops<i>,</i> Graphs</h1>
     </div>
   </div>
-  <p class="lede">Four stages, each built on the one before. Start with a single agent, wrap it in a loop that checks its own work, lay several loops out as a graph, then run the whole thing as a team the way Lauren Tan, SpaceXAI engineer, does.</p>
-  <p class="credit">Stage 04 is based on public talks by Lauren Tan, an engineer at SpaceXAI who works on Grok Bot and Cursor. She did not write or endorse this page.</p>
+  <p class="lede">Four stages, from one AI agent to a whole team of them. Each stage builds on the one before.</p>
+  <p class="chip">Featuring the setup of <b>Lauren Tan</b>, SpaceXAI engineer</p>
   </div>
   <ol class="ladder">
-    <li><a href="#agent"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#tom" x="7" y="7" width="34" height="34"/></svg><span class="n">01</span><span class="t">AI agent</span><span class="d">A model that picks its own next step</span></a></li>
-    <li><a href="#loop"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#tom" x="13" y="12" width="22" height="22"/><path class="ln" d="M24 4a20 20 0 1 1-17.3 10"/><path class="ln" d="M3 8.5l3.6 5.6 6.2-2.4"/></svg><span class="n">02</span><span class="t">Loop engineering</span><span class="d">Re-run until a check passes</span></a></li>
+    <li><a href="#agent"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#tomface" x="5" y="5" width="38" height="38"/></svg><span class="n">01</span><span class="t">AI agent</span><span class="d">A model that picks its own next step, and the harness around it</span></a></li>
+    <li><a href="#loop"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#tomface" x="12" y="12.5" width="24" height="24"/><path class="ln" d="M36.2 9.4A19 19 0 1 1 17.5 6.15"/><path class="ln" d="M11.7 4.6L17.5 6.15L14.1 11.1"/></svg><span class="n">02</span><span class="t">Loop engineering</span><span class="d">Re-run until a check passes</span></a></li>
     <li><a href="#graph"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" d="M12 14h24M12 14l12 22M36 14L24 36"/><use href="#tom" x="2" y="3" width="20" height="20"/><use href="#tom" x="26" y="3" width="20" height="20"/><use href="#tom" x="14" y="26" width="20" height="20"/></svg><span class="n">03</span><span class="t">Graph engineering</span><span class="d">The workflow picks the next step</span></a></li>
     <li><a href="#setup"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#tom" x="3" y="8" width="18" height="18"/><use href="#tom" x="15" y="3" width="18" height="18"/><use href="#tom" x="27" y="8" width="18" height="18"/><path d="M5 23h38l-3 21H8z" fill="#c9965a" stroke="#3a2a24" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 33h35" stroke="#3a2a24" stroke-width="2"/></svg><span class="n">04</span><span class="t">The Lauren Tan setup</span><span class="d">A team of agents that merges its own PRs</span></a></li>
   </ol>
 </header>
+
+<section id="start" class="startbox">
+  <h2>New here? Start with this</h2>
+  <p>An AI model is a program trained on a huge amount of text. You type something and it predicts a useful reply. Claude, ChatGPT and Gemini are apps built on models. On its own a model only writes text. This page is about what happens when you let it take actions and check its own work.</p>
+  <h3>A ten-minute first exercise</h3>
+  <ol class="plain">
+    <li>Open any AI chat app.</li>
+    <li>Paste something real that you need to answer, such as an email or a message. Leave out anything private.</li>
+    <li>Ask: "Draft a reply. Before you show it to me, list three things you are unsure about."</li>
+    <li>Correct one of those three things and ask it to try again.</li>
+  </ol>
+  <p>You just did by hand what the rest of the page automates. You gave a task, checked the result and sent it back with feedback. An agent takes those steps itself, a loop does the re-checking for you, and a graph decides the route.</p>
+  <p>If you meet a word you don't know, look it up in the <a href="#glossary">glossary</a> at the bottom.</p>
+</section>
 
 <section id="agent" class="stack">
   <div class="head"><p class="eyebrow">Stage 01</p><h2>What an AI agent is</h2></div>
@@ -298,8 +342,18 @@ ol.curve p { color: var(--muted); }
     <dt>Permissions</dt><dd>What it may do without asking. Reading is usually free. Deleting, deploying and spending usually need approval.</dd>
     <dt>Memory</dt><dd>Notes that survive between runs. Files and git history are more dependable than a long chat.</dd>
   </dl>
-  <div class="eg"><b>For virtual assistants</b><p>You ask an assistant to find a time for a call with a customer next week. It reads the calendar, reads the customer's last email, proposes two free slots and drafts the invite. You never told it which tool to open. It chose each step itself, which is what makes it an agent.</p></div>
+  <h3>Harness engineering</h3>
+  <p>Harness engineering is the work of improving that program instead of rewording the prompt. You shape the tools, instructions, limits and feedback around the model. The term took off in February 2026 and is usually credited to Mitchell Hashimoto. His habit is the heart of it: every time the agent makes a mistake, change the harness so it cannot make that mistake again.</p>
+  <dl class="parts">
+    <dt>Instructions</dt><dd>A file such as <code>AGENTS.md</code> that grows by one line each time the agent gets something wrong.</dd>
+    <dt>Tools</dt><dd>The few tools the job needs, each with a clear name and a clear result. Fewer, sharper tools beat many vague ones.</dd>
+    <dt>Limits</dt><dd>Permissions, plus checks that fail loudly: lint rules, tests, required approvals.</dd>
+    <dt>Feedback</dt><dd>A way for the agent to see the result of its own work: run the code, open the page, read the error.</dd>
+  </dl>
+  <p>Most of the setup in Stage 04 is harness engineering. The agent-friendly codebase, the feature map and the verification skills all change what surrounds the model, not the model.</p>
+  <div class="eg"><b>For virtual assistants</b><p>You ask an assistant to find a time for a call with a customer next week. It reads the calendar, reads the customer's last email, proposes two free slots and drafts the invite. You never told it which tool to open. It chose each step itself, which is what makes it an agent. Your harness is the "How we work" document, the connections you allow, and the checklist it must pass.</p></div>
   <p>Inside one run the agent already cycles through think, act, observe. Nobody outside the model controls that cycle. The next two stages are about adding control from outside.</p>
+  <div class="try"><b>Try it</b><p>Ask a chat assistant that can search the web to do a task that needs two steps, such as "find the opening hours of three bakeries near me and put them in a table". Watch for the moment it decides on its own to search. That decision is the agent part.</p></div>
 </section>
 
 <section id="loop" class="stack">
@@ -403,11 +457,17 @@ ol.curve p { color: var(--muted); }
     </table>
   </div>
   <p class="note">Skip the loop when success cannot be checked, when the task is a one-off, or when the action cannot be undone.</p>
+  <div class="try"><b>Try it</b><p>Take the answer from the Stage 01 exercise and write one rule a second person could check, such as "every bakery has hours for all seven days". Then say: "Check your answer against this rule and fix it until it passes, at most three tries." You have run a loop by hand.</p></div>
 </section>
 
 <section id="graph" class="stack">
   <div class="head"><p class="eyebrow">Stage 03</p><h2>Graph engineering</h2></div>
   <p>A loop leaves one question to the model: what happens next? Graph engineering takes that question away. You draw the workflow as nodes and edges, the workflow decides which node runs next, and the model supplies judgment only inside the nodes that need it.</p>
+  <p>The phrase spread in July 2026, after a post by Peter Steinberger asking whether the field had moved from loops to graphs. Several competing definitions appeared within days, and some engineers call it a buzzword. The practice is older than the name: frameworks such as LangGraph have built agents as graphs for years, and "flow engineering" described the same idea in 2024.</p>
+  <dl class="parts">
+    <dt>Execution graph</dt><dd>How the work flows: which step runs next, in what order, with what permissions. This is the meaning used on this page.</dd>
+    <dt>Context graph</dt><dd>What the agents know: people, documents and events stored as connected facts. Some writers mean this instead, so check which one an article is about.</dd>
+  </dl>
 
   <figure class="figure">
     <div class="scroll">
@@ -468,7 +528,7 @@ ol.curve p { color: var(--muted); }
         <rect class="human" x="218" y="446" width="14" height="14" rx="3"/><text class="small" x="237" y="458">human node</text>
       </svg>
     </div>
-    <figcaption>The revision cap and the pass threshold live in routing code. A prompt can be ignored. A branch condition cannot.</figcaption>
+    <figcaption>The revision cap and the pass threshold live in routing code. A prompt can be ignored. A branch condition cannot. The 0.8 score is an example value.</figcaption>
   </figure>
 
   <dl class="parts">
@@ -494,50 +554,62 @@ ol.curve p { color: var(--muted); }
       <thead><tr><th>Layer</th><th>You design</th><th>Who picks the next step</th></tr></thead>
       <tbody>
         <tr><td>Prompt</td><td data-label="You design">One instruction</td><td data-label="Who picks the next step">You, every time</td></tr>
-        <tr><td>Agent</td><td data-label="You design">Tools, context, permissions</td><td data-label="Who picks the next step">The model</td></tr>
+        <tr><td>Harness</td><td data-label="You design">Tools, instructions, limits, feedback</td><td data-label="Who picks the next step">The model</td></tr>
         <tr><td>Loop</td><td data-label="You design">Repeat, verify, stop</td><td data-label="Who picks the next step">The model inside a pass, your checks between passes</td></tr>
         <tr><td>Graph</td><td data-label="You design">Nodes, edges, gates, state</td><td data-label="Who picks the next step">The workflow</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note">The layers stack. A graph of badly verified loops fails the same way one bad loop does, with more parts to watch. If most of your workflow is deterministic, plain code and a queue may be all you need.</p>
+  <p class="note">The layers stack. A graph of badly verified loops fails the same way one bad loop does, with more parts to watch. Graphs still contain loops, so nothing from Stage 02 goes away. One loop is enough when one goal, one check and one stop rule cover the whole job. If most of your workflow is deterministic, plain code and a queue may be all you need.</p>
+  <div class="try"><b>Try it</b><p>On paper, draw one task you do every week as boxes and arrows. Mark each box as "needs judgment", "fixed rule" or "needs me". The fixed-rule boxes and the arrows are what a graph takes away from the model.</p></div>
 </section>
 
 <section id="setup" class="stack">
   <div class="head"><p class="eyebrow">Stage 04</p><h2>The Lauren Tan setup</h2></div>
-  <p>Lauren Tan is an engineer at SpaceXAI who works on Cursor and GrokBot, and was previously on the React Compiler team at Meta and at Netflix. In late 2026 she published a one-hour course and several talks on how her team runs agents around the clock. Her line from those talks: "I almost never look at code anymore."</p>
+  <p class="note">Advanced. This stage shows where the road leads, not where to start. It took a full-time engineering team and a lot of preparation to get here. If you are new, read it for the ideas, then begin with the checklist below.</p>
+  <p>Lauren Tan, known online as poteto, is an engineer at SpaceXAI working on Grok Bot and Cursor. She was on the React Compiler team at Meta and a manager at Netflix before that. She created pstack, an open-source set of agent skills, and in the second half of 2026 gave several talks and interviews on how her team lets agents merge their own work.</p>
+  <p>Her main argument is about trust. Output comes from being able to trust one agent's work, not from running more agents. Adding agents before the tooling, rules and checks exist only multiplies bad work.</p>
 
   <div class="stats">
-    <div><b>~20</b><span>PRs merged overnight</span></div>
-    <div><b>1,000+</b><span>agent PRs in a month</span></div>
-    <div><b>600+</b><span>refactoring PRs done first</span></div>
+    <div><b>2,000+</b><span>agent PRs merged in a month, by her own count</span></div>
   </div>
-  <p class="note">These figures are her own, reported in talks and repeated in recaps. They count pull requests, not quality, and nobody outside has audited them. Most details below come from recaps of her talks. Watch the originals before copying specifics.</p>
+  <p>Her talks give figures from about 2,000 to 2,500 a month. The numbers are her own and unaudited, and by her account many of those changes are maintenance, such as restructuring code and deleting bad patterns, not new features.</p>
 
-  <h3>The trust curve, in order</h3>
-  <p>She did not start with a swarm. Each step was added after watching agents fail without it, and auto-merge came last.</p>
+  <h3>The Agent Trust Curve</h3>
+  <p>That is her name for the path from micromanaging an agent to letting it merge on its own. The steps below follow roughly the order of her August 2026 lesson. Auto-merge comes last.</p>
   <ol class="curve">
-    <li><div><h3>Watch one agent locally</h3><p>Run a single agent on your machine with tool calls visible. Note what it reads, where it gets lost, and which mistakes repeat.</p></div></li>
-    <li><div><h3>Make the codebase agent-friendly</h3><p>The 600 refactoring PRs went here. Keep each feature's code together, enforce module boundaries in CI, and ban patterns agents misuse. Her team bans React's <code>useEffect</code> and ordinary code comments. The aim is that the shortest path is also the correct one.</p></div></li>
-    <li><div><h3>Turn review comments into rules</h3><p>Any correction a human gives twice becomes a lint rule, a type, or a CI check. Instruction files such as <code>AGENTS.md</code> help, but an agent can forget them. A failing build cannot be forgotten.</p></div></li>
-    <li><div><h3>Draw a feature map</h3><p>A file that connects what users see (screens, shortcuts, menu entries) to where the code lives. It lets an agent turn "the sidebar is broken" into a file path.</p></div></li>
-    <li><div><h3>Write verification skills</h3><p>Reusable instructions that make the agent launch the real app, reproduce the problem the way a user would, fix it, and check again. It saves screenshots, logs and traces as evidence. She also suggests a referee from a different model family, since a model is lenient with its own work.</p></div></li>
-    <li><div><h3>Package how you work as skills</h3><p>Her open-source pstack is a set of skills such as <code>/architect</code> and <code>/tdd</code>. Each one encodes a habit a senior engineer would otherwise have to repeat in every prompt.</p></div></li>
-    <li><div><h3>Close the loop</h3><p>With verification in place, a <code>/loop</code> can run unattended: work, verify, retry, stop. Her course includes a loop that also improves its own skills when it finds a gap.</p></div></li>
-    <li><div><h3>Move to the cloud</h3><p>Each agent gets its own virtual machine and its own branch, and hands back a draft PR. Isolation is what makes twenty at once safe.</p></div></li>
-    <li><div><h3>Give agents roles</h3><p>Now it is a graph. Named agents with separate jobs pass work to each other, and she manages them the way a lead manages a team.</p></div></li>
-    <li><div><h3>Turn on auto-merge last</h3><p>Only once the mechanical gates hold, rollbacks are quick, and production is monitored.</p></div></li>
+    <li><div><h3>Watch a few agents closely</h3><p>Start with one to five conversations and read what the agent does. Every place you have to step in points to something the agent is missing.</p></div></li>
+    <li><div><h3>Let the agent check its own work</h3><p>A verification skill tells the agent how to launch the real app, use it the way a person would, and save evidence such as screenshots and traces. A verification skill that has never actually been run is only a draft.</p></div></li>
+    <li><div><h3>Give it a feature map</h3><p>A map from what users see to where the code lives, kept inside the verification skill. pstack can generate one with <code>/create-verification-skill</code> and update it with <code>/maintain-verification-skill</code>.</p></div></li>
+    <li><div><h3>Turn repeated corrections into skills</h3><p>pstack packages her working habits as skills. <code>/poteto-mode</code> is the entry point and picks a playbook for the task. Others include <code>/architect</code>, <code>/tdd</code> and <code>/correct</code>, which looks for mistakes the agent keeps repeating and fixes them at the highest level it can.</p></div></li>
+    <li><div><h3>Test the skills themselves</h3><p>Skills drift, so they are checked with evals: the same task is run with and without a skill, or with different models, and the results are compared.</p></div></li>
+    <li><div><h3>Push rules into the codebase and CI</h3><p>Her team's framework, Dune, keeps each feature in one directory and uses lint and CI checks to block bad patterns before a change can merge. Code comments are banned so agents stop copying them. A correction that keeps coming up in review becomes a rule.</p></div></li>
+    <li><div><h3>Keep each change small</h3><p>Work is split into small units that each end in a state that can be verified. Small changes are easier to check and to undo.</p></div></li>
+    <li><div><h3>Move from your machine to the cloud</h3><p>Once an agent can verify its own work locally, the same checks run on cloud agents. Each one runs the app on its own machine, so many can work at once.</p></div></li>
+    <li><div><h3>Connect the outer loop</h3><p>Bug reports and alerts from tools such as Slack and Sentry flow in automatically. An agent first checks whether the bug still happens on the latest code, and a coordinator groups related issues before work is handed out.</p></div></li>
+    <li><div><h3>Allow auto-merge last</h3><p>An agent may merge only when independent verifiers pass and CI is green on the latest code. Overnight runs get a written contract: a goal, a finish condition a machine can check, permissions, and a way to stop. She reads the commit log in the morning and still spot-checks code.</p></div></li>
   </ol>
 
-  <div class="eg"><b>For virtual assistants</b><p>The same team shape works without code: one coordinator chat you talk to, one specialist per job (inbox, calendar, invoices), a checker that reviews their drafts, and you approving anything that leaves.</p></div>
   <h3>The team</h3>
   <div class="roles">
-    <div class="role"><h3>Chief of staff</h3><p>The agent she talks to. It can reach every other agent and routes work to them.</p></div>
-    <div class="role"><h3>Feature bots</h3><p>One per product area. Each owns the bugs for its feature.</p></div>
-    <div class="role"><h3>Triage bot</h3><p>Takes a bug report, boots a cloud desktop, reproduces it, and checks whether main already has a fix. Hers is called Benny.</p></div>
-    <div class="role"><h3>Engineering bot</h3><p>Manages a cloud coding agent that writes the change and opens the PR.</p></div>
-    <div class="role"><h3>Referee</h3><p>A different model that judges results, so no agent grades itself.</p></div>
+    <div class="role"><h3>Coordinator</h3><p>Groups related issues and hands work to other agents. Some recaps call it a chief of staff.</p></div>
+    <div class="role"><h3>Triage bot</h3><p>Takes a bug report from Slack and checks whether it reproduces before any code changes. pstack ships one called benny.</p></div>
+    <div class="role"><h3>Cloud workers</h3><p>One per task. Each runs the app on its own machine and hands back a pull request.</p></div>
+    <div class="role"><h3>Verifiers</h3><p>Separate agents that run the app and try to break the change. pstack's <code>/interrogate</code> uses different models for this.</p></div>
+    <div class="role"><h3>Gardener</h3><p>A background agent that sweeps the code for bad patterns and logs what it finds for her to review.</p></div>
   </div>
+
+  <h3>What she warns about</h3>
+  <ul class="plain">
+    <li><b>More agents is not the fix.</b> Without tooling, rules and verification in place first, extra agents add noise.</li>
+    <li><b>Agents write tests that prove nothing.</b> A test that only mirrors the code will always pass. A person still has to judge what a test can catch.</li>
+    <li><b>It costs more.</b> Verification uses extra tokens and the tooling needs upkeep.</li>
+    <li><b>It fits reversible work.</b> The approach assumes a change can be checked by a program and undone. She says she has no answer yet for areas where a mistake cannot be undone, such as lost data, medical software or finance.</li>
+  </ul>
+
+  <p class="credit">Where this comes from: the pstack details are from its own README, and the lesson outline and talk titles are from the event pages. The rest comes from written recaps of her talks and interviews, not the recordings themselves. Lauren Tan did not write or endorse this page.</p>
+  <div class="eg"><b>For virtual assistants</b><p>The same team shape works without code: one coordinator chat you talk to, one specialist per job (inbox, calendar, invoices), a checker that reviews their drafts, and you approving anything that leaves.</p></div>
+  <div class="try"><b>Try it</b><p>Pick one mistake an AI assistant made for you this week. Write one sentence that would have prevented it and save it in a note called "How we work". That is the start of her curve, and step 2 of the checklist below.</p></div>
 </section>
 
 <section id="build" class="stack">
@@ -750,17 +822,52 @@ One mistake: auto-send is off for a week.</code></pre></details></li>
   <p class="progress" id="progress" aria-live="polite">0 of 11 done</p>
 </section>
 
+<section id="glossary" class="stack">
+  <div class="head"><p class="eyebrow">Plain words</p><h2>Glossary</h2></div>
+  <dl class="parts">
+    <dt>Model</dt><dd>The AI itself: a program that reads text and writes a reply. Also called an LLM.</dd>
+    <dt>Prompt</dt><dd>What you type to the model: your question or instruction.</dd>
+    <dt>Context</dt><dd>Everything the model can see at this moment: your prompt, files it opened, earlier messages.</dd>
+    <dt>Token</dt><dd>The unit models count text in, roughly three quarters of a word. Usage and cost are measured in tokens.</dd>
+    <dt>Tool</dt><dd>An action the model is allowed to take, such as searching the web, reading a file or creating a calendar event.</dd>
+    <dt>Connector</dt><dd>A link between an AI app and another service, such as your email, calendar or documents.</dd>
+    <dt>Agent</dt><dd>A model that is allowed to use tools and choose its own next step until the task is done.</dd>
+    <dt>Harness</dt><dd>The program around the model that gives it tools, instructions, limits and feedback.</dd>
+    <dt>Skill</dt><dd>A saved set of instructions an agent can load for one kind of task.</dd>
+    <dt>Loop</dt><dd>Running an agent again and again, with a check between runs, until the goal is met or a limit is reached.</dd>
+    <dt>Graph</dt><dd>A workflow drawn as steps and arrows, where fixed rules decide which step runs next.</dd>
+    <dt>Verification</dt><dd>Checking that the work is really done, using something other than the agent's own word.</dd>
+    <dt>Terminal</dt><dd>A window where you run a computer by typing commands.</dd>
+    <dt>Git</dt><dd>The standard tool developers use to save and track every change to their code.</dd>
+    <dt>Branch</dt><dd>A separate copy of the code in git where changes can be made without touching the main version.</dd>
+    <dt>Pull request (PR)</dt><dd>A proposal to add the changes from a branch to the main code, usually reviewed first.</dd>
+    <dt>Merge</dt><dd>Accepting a pull request, so the changes become part of the main code.</dd>
+    <dt>Lint</dt><dd>An automatic check that flags code breaking the project's rules.</dd>
+    <dt>CI</dt><dd>Checks that run automatically on every proposed change, such as tests and lint.</dd>
+    <dt>Worktree</dt><dd>A second folder holding another branch of the same project, so two agents can work side by side.</dd>
+    <dt>Virtual machine (VM)</dt><dd>A computer that exists as software in the cloud. Each agent can get its own.</dd>
+  </dl>
+</section>
+
 <footer class="sources">
   <b>Sources</b>
   <ul>
-    <li><a href="https://xiaohu.ai/en/article/cursor-agent-team-24x7/">XiaoHu.AI recap of Lauren Tan's agent team talk</a></li>
+    <li><a href="https://github.com/cursor/plugins/tree/main/pstack">pstack README, in the cursor/plugins repo</a> (primary)</li>
+    <li><a href="https://maven.com/p/e23d9c/how-cursor-turned-ai-agents-into-better-engineers">Maven: How Cursor Turned AI Agents Into Better Engineers, lesson outline</a> (primary)</li>
+    <li><a href="https://cursor.com/compile/london">Cursor Compile London: "I Shipped 2,000 PRs Last Month"</a> (primary)</li>
+    <li><a href="https://xiaohu.ai/en/article/poteto-agent-engineering/">XiaoHu.AI: recap of her interview with Matt Pocock</a></li>
+    <li><a href="https://xiaohu.ai/en/article/cursor-agent-team-24x7/">XiaoHu.AI: recap of her agent team talk</a></li>
+    <li><a href="https://redreamality.com/blog/lauren-tan-poteto-trust-before-parallel/">Redreamality: what Lauren Tan's talk argues</a></li>
+    <li><a href="https://agmazon.com/blog/articles/technology/202610/pstack-poteto-mode-guide-en.html">Agmazon: pstack explained</a></li>
     <li><a href="https://aipeoplewiki.com/people/lauren-tan/">AI People Wiki: Lauren Tan</a></li>
     <li><a href="https://www.youtube.com/watch?v=kGXnNfmvhv4">Lauren Tan masterclass on YouTube</a></li>
-    <li><a href="https://github.com/cursor/plugins">pstack, in the cursor/plugins repo</a></li>
     <li><a href="https://addyosmani.com/blog/loop-engineering">Addy Osmani: Loop Engineering</a></li>
     <li><a href="https://www.olostep.com/blog/loop-engineering">Olostep: Loop engineering</a></li>
+    <li><a href="https://www.ignorance.ai/p/the-emerging-harness-engineering">Ignorance.ai: The emerging harness engineering</a></li>
     <li><a href="https://www.analyticsvidhya.com/blog/2026/07/graph-engineering/">Analytics Vidhya: Graph engineering for AI agents</a></li>
-    <li><a href="https://towardsdatascience.com/graph-engineering-for-ai-agents-from-prompts-and-loops-to-workflows/">Towards Data Science: From prompts and loops to workflows</a></li>
+    <li><a href="https://www.i-scoop.eu/what-is-graph-engineering-how-structure-makes-ai-agents-reliable/">i-SCOOP: What is graph engineering</a></li>
+    <li><a href="https://surrealdb.com/blog/graph-engineering-is-missing-a-graph">SurrealDB: Graph engineering is missing a graph</a></li>
+    <li><a href="https://blog.wescale.fr/en/qui-a-invent-quoi-lorigine-des-termes-de-ling%C3%A9nierie-des-agents">WeScale: Who coined what, the origins of the agent-engineering terms</a></li>
   </ul>
 </footer>
 
